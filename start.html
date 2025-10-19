@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Mission 🎂</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #ffe6f0 0%, #fff6ff 100%);
+      font-family: 'Quicksand', sans-serif;
+      text-align: center;
+      color: #7a4a58;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 3em;
+      margin-bottom: 0.3em;
+      color: #ff6fa5;
+      text-shadow: 2px 2px #fff;
+    }
+
+    p {
+      font-size: 1.3em;
+      max-width: 700px;
+      line-height: 1.6;
+      margin-bottom: 2em;
+      padding: 0 20px;
+    }
+
+    button {
+      padding: 1em 2em;
+      font-size: 1.2em;
+      font-weight: 600;
+      background-color: #ffb6d9;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.2s, background 0.3s;
+      box-shadow: 0px 6px 12px rgba(255, 105, 180, 0.25);
+    }
+
+    button:hover {
+      background-color: #ff8fc7;
+      transform: scale(1.08);
+    }
+
+    /* Floating hearts */
+    .heart {
+      position: fixed;
+      bottom: -60px;
+      width: 22px;
+      height: 22px;
+      background: currentColor;
+      transform: rotate(-45deg);
+      opacity: 0.9;
+      pointer-events: none;
+      animation: floatUp linear infinite;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: currentColor;
+      border-radius: 50%;
+    }
+    .heart::before { top: -11px; left: 0; }
+    .heart::after { top: 0; left: 11px; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(-45deg) scale(0.85); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(-45deg) scale(1.05); opacity: 0; }
+    }
+
+    .back-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 18px;
+      background: linear-gradient(145deg, #ff9ff3, #ffb6d9);
+      color: white;
+      font-weight: 600;
+      border-radius: 25px;
+      text-decoration: none;
+      box-shadow: 0 0 15px rgba(255, 182, 217, 0.6);
+      z-index: 9999;
+      transition: all 0.3s ease;
+      font-family: 'Quicksand', sans-serif;
+  }
+
+    .back-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 25px rgba(255, 182, 217, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-button">← Back</a>
+
+  <h1>🎂 The Birthday Quest Begins! 🎂</h1>
+  <p>
+  Oh nooo! The magical cake is all ready… but the candles are missing! 😱  
+  Your quest: collect <strong>25 sparkly candles</strong>  
+  so we can celebrate my cute, hot and precious big baby's birthdayyy. ✨🎉  
+  </p>
+
+  <button onclick="window.location.href='game.html'">✨ Start Collecting ✨</button>
+  <audio id="song" src="funny-upbeat-birthday-happy-birthday-269907.mp3" autoplay loop></audio>
+
+  <script>
+    // Floating pastel hearts
+    const colors = ['#ff6fa5','#ff9ebc','#ffd6e8','#ffc1d9','#a7e7ff','#c7ffd9'];
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.style.color = colors[Math.floor(Math.random()*colors.length)];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+    setInterval(createHeart, 400);
+  </script>
+
+</body>
+</html>

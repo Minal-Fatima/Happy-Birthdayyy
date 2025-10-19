@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Cake Game</title>
+  <link rel="stylesheet" href="styles.css">
+  
+
+  <style>
+  .back-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 18px;
+      background: linear-gradient(145deg, #ff9ff3, #ffb6d9);
+      color: white;
+      font-weight: 600;
+      border-radius: 25px;
+      text-decoration: none;
+      box-shadow: 0 0 15px rgba(255, 182, 217, 0.6);
+      z-index: 9999;
+      transition: all 0.3s ease;
+      font-family: 'Quicksand', sans-serif;
+  }
+
+  .back-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255, 182, 217, 0.9);
+  }
+  </style>
+
+</head>
+<body>
+<a href="index.html" class="back-button">← Back</a>
+<div id="gameCanvas">
+  
+  <!-- Cake with layers + candles -->
+  <div class="cake-container" id="cake">
+    <!-- Base -->
+    <div class="cake-layer"></div>
+    <!-- Middle -->
+    <div class="cake-layer layer2"></div>
+    <!-- Top with candle + sparkles -->
+    <div class="cake-layer layer3">
+      <!-- Single candle on cake top -->
+      <div class="cake-top-candle">
+        <div class="candle"></div>
+      </div>
+      <div class="sparkles">
+        <div class="sparkle"></div>
+        <div class="sparkle"></div>
+        <div class="sparkle"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cute Score Counter -->
+  <div id="score">✨ Candles: 0 / 25 ✨</div>
+</div>
+<audio id="song" src="happy-birthday-to-you-piano-version-13976.mp3" autoplay loop></audio>
+
+
+    
+  </div>
+  
+
+  <script src="script.js"></script>
+</body>
+</html>

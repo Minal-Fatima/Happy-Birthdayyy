@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>All Candles Collected!</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap');
+
+    body {
+      background: linear-gradient(135deg, #ffe6f0 0%, #fff6ff 100%);
+      font-family: 'Quicksand', sans-serif;
+      text-align: center;
+      padding-top: 10%;
+      color: #7a4a58;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 3em;
+      color: #ff6fa5;
+      margin-bottom: 0.3em;
+      text-shadow: 2px 2px #fff;
+    }
+
+    p {
+      font-size: 1.3em;
+      margin-bottom: 2em;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    button {
+      padding: 0.9em 1.8em;
+      font-size: 1.1em;
+      font-weight: 600;
+      background-color: #ffb6d9;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.2s, background 0.3s;
+      box-shadow: 0px 6px 12px rgba(255, 105, 180, 0.2);
+    }
+
+    button:hover {
+      background-color: #ff8fc7;
+      transform: scale(1.08);
+    }
+
+    /* Floating hearts background */
+    /* ---------- Heart CSS (replace your old heart rules with this) ---------- */
+.heart {
+  position: fixed;
+  bottom: -60px;
+  width: 22px;
+  height: 22px;
+  /* rotate the square so it forms the heart point-down */
+  transform: rotate(-45deg);
+  color: #ff6fa5;                 /* default color (JS will overwrite using currentColor) */
+  background: currentColor;       /* main square color */
+  pointer-events: none;
+  opacity: 0.95;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));
+  z-index: 10;
+  animation: floatUp linear infinite;
+}
+
+/* two circular lobes on the top-left and top-right of the square */
+.heart::before,
+.heart::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* left lobe */
+.heart::before {
+  top: -11px;   /* half the height up */
+  left: 0;
+}
+
+/* right lobe */
+.heart::after {
+  top: 0;
+  left: 11px;   /* half the width to the right */
+}
+
+/* float-up animation — keep the rotation in each keyframe transform */
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(-45deg) scale(0.88);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-120vh) rotate(-45deg) scale(1.06);
+    opacity: 0;
+  }
+}
+
+
+
+
+  </style>
+</head>
+<body>
+
+  <h1>✨ Yaaay ✨</h1>
+  <p>Humne saari candles collect kar liiiii! 🕯️🎂  
+  Now it’s time to celebrate mere big baby ka birthdayyy 💖</p>
+  <audio id="song" src="funny-upbeat-birthday-happy-birthday-269907.mp3" autoplay loop></audio>
+  <button onclick="window.location.href='happybirthday.html'">Let’s gooo 🎂</button>
+
+  <script>
+    /* ---------- Simple heart generator (replace your old generator) ---------- */
+    (function startHearts() {
+      const colors = ['#ff6fa5','#ff9ebc','#ffd6e8','#ffc1d9','#a7e7ff','#c7ffd9'];
+
+      function createHeart() {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        // use CSS currentColor to color pseudo elements
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        // vary duration so some hearts are fast/slow
+        heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+        document.body.appendChild(heart);
+        // cleanup after animation ends (slightly longer than max duration)
+        setTimeout(() => heart.remove(), 9000);
+      }
+
+      // spawn a heart every 300ms (tweak interval as you like)
+      const interval = setInterval(createHeart, 300);
+      // If you need to stop: clearInterval(interval);
+    })();
+
+  </script>
+
+</body>
+</html>

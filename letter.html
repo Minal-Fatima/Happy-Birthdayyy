@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Letters 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff7fb;
+    --bg2:#f9fbff;
+    --ink:#5f4b66;
+    --pink:#ff9ad5;
+    --blue:#95c9ff;
+    --mint:#a8f0d1;
+    --lav:#c9b8ff;
+    --sun:#ffd79a;
+    --paper:#fffdf7;
+    --shadow:0 12px 30px rgba(0,0,0,.08);
+    --radius:24px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Quicksand", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color:var(--ink);
+    background: radial-gradient(1200px 800px at 20% -10%, #ffe3f4 0%, transparent 60%),
+                radial-gradient(1200px 800px at 120% 10%, #e7f2ff 0%, transparent 60%),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+    overflow-x:hidden;
+  }
+  .back-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ffb6d9;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 1em;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0px 4px 8px rgba(0,0,0,0.15);
+    transition: background 0.3s, transform 0.2s;
+    z-index: 999;
+  }
+
+  .back-btn:hover {
+    background: #ff8fc7;
+    transform: scale(1.08);
+  }
+
+
+  /* Floating hearts background */
+  .heart {
+  position: fixed;
+  bottom: -80px;
+  width: 22px;
+  height: 22px;
+  opacity: .7;
+  animation: floatUp linear infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(255,105,180,.18));
+  transform: scaleY(-1); /* flip vertically so hearts point the right way */
+}
+
+.heart:before,
+.heart:after {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 80%;
+  background: currentColor;
+  border-radius: 50% 50% 0 0;
+  top: 0;
+}
+
+.heart:before {
+  left: 50%;
+  transform: translateX(-2%) rotate(-45deg);
+}
+
+.heart:after {
+  left: 2%;
+  transform: rotate(45deg);
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(0) scaleY(-1); opacity: 0; }
+  10%  { opacity: .9; }
+  100% { transform: translateY(-120vh) scaleY(-1); opacity: 0; }
+}
+
+  header{
+    text-align:center;
+    padding:64px 20px 28px;
+  }
+  header h1{
+    font-family:"Pacifico", cursive;
+    font-size: clamp(34px, 6vw, 64px);
+    color:#ff6fb7;
+    letter-spacing:.5px;
+    margin:0 0 8px;
+    text-shadow:0 6px 0 rgba(255,255,255,.6), 0 10px 22px rgba(255,111,183,.2);
+  }
+  header p{
+    margin:0;
+    font-size: clamp(14px, 2.4vw, 18px);
+    opacity:.75;
+  }
+
+
+  /* Button grid */
+  .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* first row = 3 buttons */
+  gap: 16px;
+  max-width: 720px;
+  margin: 28px auto 80px;
+  padding: 0 16px;
+}
+
+.grid button:nth-child(4),
+.grid button:nth-child(5) {
+  grid-column: span 1; /* only 2 buttons in second row */
+}
+
+.grid button:nth-child(4) {
+  grid-column-start: 1; /* centers the last two buttons */
+}
+
+.cute-btn {
+  --btn: var(--pink);
+  border: 0;
+  color: #532b3b;
+  background:
+      radial-gradient(120% 140% at 120% -20%, #ffffffaa 0%, transparent 60%),
+      linear-gradient(145deg, #fff 0%, #fff6 10%, var(--btn) 10%, color-mix(in oklab, var(--btn), #000 8%) 100%);
+    padding:18px 20px;
+    border-radius: 999px;
+    font-weight:700;
+    font-size:18px;
+    letter-spacing:.3px;
+    cursor:pointer;
+    box-shadow: var(--shadow), inset 0 0 0 2px #ffffffaa;
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    position:relative;
+    isolation:isolate;
+  }
+  .cute-btn span{ display:block; transform:translateY(1px) }
+  .cute-btn:hover{ transform: translateY(-2px) rotate(-.4deg); box-shadow: 0 16px 36px rgba(0,0,0,.12) }
+  .cute-btn:active{ transform: translateY(0) scale(.99) }
+  .cute-btn::after{
+    content:"✨";
+    position:absolute;
+    right:16px; top:10px;
+    font-size:18px;
+    filter: saturate(1.2);
+    animation: twinkle 1.4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ transform:rotate(0) scale(1); opacity:.85 }
+    50%{ transform:rotate(20deg) scale(1.2); opacity:1 }
+  }
+  .blue{ --btn: var(--blue) }
+  .mint{ --btn: var(--mint) }
+  .lav{ --btn: var(--lav) }
+  .sun{ --btn: var(--sun) }
+
+  /* Modal letter */
+  .overlay{
+    position:fixed; inset:0;
+    display:none;
+    align-items:center; justify-content:center;
+    background: rgba(255, 208, 236, .45);
+    backdrop-filter: blur(6px) saturate(120%);
+    z-index:50;
+    padding:16px;
+  }
+  .overlay.active{ display:flex }
+
+  .letter{
+    width:min(760px, 92vw);
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    position:relative;
+    padding:20px 20px 24px;
+    overflow:hidden;
+    max-height: 70vh;      /* fit within screen */
+    overflow-y: auto;      /* add vertical scroll */   /* so text doesn’t get hidden under scrollbar */
+    scrollbar-width: thin; /* pretty scroll */
+    scrollbar-color: pink transparent;
+  }
+
+  .letter::-webkit-scrollbar {
+    width: 8px;
+    }
+  .letter::-webkit-scrollbar-track {
+    background: transparent;
+    }
+  .letter::-webkit-scrollbar-thumb {
+    background: pink;
+    border-radius: 10px;
+    }
+
+  .letter::before{
+    /* washi tape */
+    content:"";
+    position:absolute;
+    top:-14px; left:50%;
+    width:140px; height:34px;
+    transform:translateX(-50%) rotate(-3deg);
+    background:
+      repeating-linear-gradient(45deg, #ffd2e9 0 10px, #ffe9f6 10px 20px);
+    border-radius:10px;
+    box-shadow:0 10px 16px rgba(255,105,180,.25);
+    opacity:.95;
+  }
+  .letter header{
+    padding:8px 10px 0;
+    text-align:left;
+  }
+  .letter h2{
+    font-family:"Pacifico",cursive;
+    font-size:32px;
+    color:#ff6fb7;
+    margin:10px 0 4px;
+  }
+  .meta{
+    font-size:13px;
+    opacity:.6;
+    margin-bottom:12px;
+  }
+  .paper{
+    background:
+      linear-gradient(#fffdfc, #fffdfc) padding-box,
+      repeating-linear-gradient(#f5efe4, #f5efe4 1px, transparent 1px, transparent 28px) border-box;
+    border:12px solid transparent;
+    border-radius:16px;
+    padding:18px 18px 22px;
+    box-shadow: inset 0 0 0 1px #fff5da;
+  }
+  .paper p{
+    margin:0 0 14px;
+    line-height:1.75;
+    font-size:18px;
+  }
+  .paper p:last-child{ margin-bottom:0 }
+
+  .stickers{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .sticker{
+    position:absolute;
+    font-size:28px; rotate:-12deg;
+    opacity:.9;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.08));
+  }
+  .s1{ top:16px; right:22px }     /* 💖 */
+  .s2{ bottom:12px; left:18px }   /* 🐣 */
+  .s3{ bottom:18px; right:20px }  /* 🌈 */
+
+  .actions{
+    display:flex; gap:10px; justify-content:flex-end; margin-top:14px;
+  }
+  .pill{
+    border:0; cursor:pointer; border-radius:999px;
+    padding:10px 16px; font-weight:700; font-size:14px;
+    background:#ffe3f4; color:#8a3a67; box-shadow: var(--shadow);
+  }
+  .pill:hover{ filter:brightness(1.05) }
+  .ghost{ background:#f0f4ff; color:#46507a }
+  .close-x{
+    position:absolute; top:10px; right:12px;
+    border:0; background:transparent; font-size:26px; cursor:pointer; line-height:1;
+    color:#bb6b94;
+    padding:6px 8px;
+  }
+  .close-x:hover{ transform:scale(1.05) }
+
+  footer{
+    text-align:center;
+    padding:30px 12px 40px;
+    font-size:13px; opacity:.6;
+  }
+
+  /* Responsive niceties */
+  @media (max-width:480px){
+    .letter h2{ font-size:26px }
+    .paper p{ font-size:16px }
+  }
+
+  /* ✅ Responsive button grid fix */
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+      max-width: 500px;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .grid {
+      grid-template-columns: 1fr;
+      max-width: 360px;
+    }
+
+    .cute-btn {
+      font-size: 16px;
+      padding: 14px 18px;
+    }
+  }
+
+  /* ✅ Ensure header, text and hearts scale properly */
+  header {
+    padding: 48px 16px 20px;
+  }
+
+  header h1 {
+    font-size: clamp(28px, 8vw, 60px);
+  }
+
+  footer {
+    padding: 20px 8px 30px;
+    font-size: 12px;
+  }
+
+</style>
+</head>
+<body>
+<a href="index.html" class="back-btn">⟵ Back</a>
+
+<header>
+  <h1>Letters for Big Baby 💗</h1>
+  
+</header>
+
+<main class="grid">
+  <button class="cute-btn" data-letter="l1"><span>For 5 year old Aayan 🌸</span></button>
+  <button class="cute-btn blue" data-letter="l2"><span>For 10 year old Aayan 🌤️</span></button>
+  <button class="cute-btn mint" data-letter="l3"><span>For 15 year old Aayan💖</span></button>
+  <button class="cute-btn lav" data-letter="l4"><span>For 20 year old Aayan ✨</span></button>
+  <button class="cute-btn sun" data-letter="l5"><span>For 25 year old Aayan 🌼</span></button>
+</main>
+
+<!-- Overlay / Modal -->
+<section class="overlay" id="overlay" aria-hidden="true" role="dialog" aria-modal="true">
+  <article class="letter" role="document">
+    <button class="close-x" aria-label="Close">✖</button>
+    <header>
+      <h2 id="letterTitle">Title</h2>
+      <div class="meta" id="letterMeta">from me • with sparkles</div>
+    </header>
+    <div class="paper" id="letterBody">
+      <!-- Letter content injected here -->
+    </div>
+    <div class="stickers" aria-hidden="true">
+      <div class="sticker s1">💖</div>
+      <div class="sticker s2">🐣</div>
+      <div class="sticker s3">🌈</div>
+    </div>
+    <div class="actions">
+      <button class="pill ghost" id="prevBtn">← Prev</button>
+      <button class="pill" id="nextBtn">Next →</button>
+    </div>
+  </article>
+</section>
+<audio id="song" src="cute-guitar-music-322164.mp3" autoplay loop></audio>
+<footer>Made with bohottttt saara love & kisses ♡</footer>
+
+<script>
+  // Generate a few floating hearts
+  const colors = ["#ff8dc8","#ffc2e4","#ffd4f0","#a7e7ff","#c7ffd9","#ffe39a"];
+  for(let i=0;i<18;i++){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.style.color = colors[i % colors.length];
+    h.style.left = Math.random()*100 + "vw";
+    h.style.animationDuration = (8 + Math.random()*8) + "s";
+    h.style.animationDelay = (Math.random()*6) + "s";
+    h.style.transform = "rotate(" + (Math.random()*40-20) + "deg)";
+    document.body.appendChild(h);
+  }
+
+  // Letters data (edit freely!)
+  const LETTERS = [
+    {
+      id:"l1",
+      title:"For 5 year old Aayan🌸",
+      meta:"From 3 year old Minal",
+      html:`<p>Happy Birthdayyy!!!🎂</p>
+            <p>Hi little big baby! Mai na tumhari minime hu aur tumhe copy karne ke liye bani hu. Mai tumhari har birthday par chocolates, gifts aur bohotttt saara pyaar bhi dungi. Tum bohot cute cute bhi ho. Mai bhi cute cute hu. Hum sath mei bohot ache bhi lagte hain.  </p>
+            <p>Mera dil karta hai tumhe bohottt saari kisses du aur tumhe apne arms mei le kar batau ki tum kitneee precious ho.</p>
+            <p>Lekin abhi mai chhoti hu aur tum bhi dar kar bhaag jaoge agar maine kisses di, to na hum thoda wait kar lete hain. I love you💕</p>`
+    },
+    {
+      id:"l2",
+      title:"For 10 year old Aayan 🌤️",
+      meta:"From 8 year old Minal",
+      html:`<p>Happy Birthdayyy!!!🎂</p>
+            <p>Hello hello! Mera big baby kaisa hai. I know school might feel like a big deal right now, primary se middle school wala change zyada acha to nahi hota, padhai aur bag ka weight dono badh jata hai but you’re doing so great.</p>
+            <p>Aur mai to hu hi hamesha tumhare sath, tumhe bas abhi pata nahi hai. Lekin yaad rakhna mera big baby sabse smart hai aur mai usko bohot chahti hu</p>
+            <p>Bas itna bohot hai, chhote bacho ko itna hi bataya jata hai.I love you💕</p>`
+            
+    },
+    {
+      id:"l3",
+      title:"For 15 year old Aayan 💕",
+      meta:"From 13 year old Minal",
+      html:`<p>Happy Birthdayyy!!!🎂</p>
+            <p>Pta hai pata hai ab hum dono teenagers hain aur mera chhota sa cute cute wala big baby ab bada hone laga hai.Mai bohot lucky hu ke tum mere bestfriend ho</p>
+            <p>Lekin ladkiyo se dur rehna warna kahi aage ja kar problem na ho apko kyuki tum sirf mere hooooo. Board exams ke liye All the besttt!!</p>
+            <p>Tum bohottt smart ho aur dekhna tumhare exams bohot ache bhi jaenge.I love you💕</p>`
+    },
+    {
+      id:"l4",
+      title:"For 20 year old Aayan ✨",
+      meta:"From 18 year old Minal",
+      html:`<p>Happy Birthdayyy!!!🎂</p>
+            <p>Kaisa hai mere precious precious big baby. Ab to college life bhi start ho gai apki.Mujhe pata hai saari cheeze apko akele thodi mushkil lagti hain</p>
+            <p>Lekin tum sach mei bohot ache ho aur mera big baby to bohot strong bhi hai. Mere big baby ka to heart bhi itna pure aur masoom hai. Tum fikar mat karo mai usko bohot pyaar se, sambhal ke apne paas rakhungi. Tum mujhpe trust kar sakte ho</p>
+            <p>Bohot jaldi mai apke paas aa jaungi.You're building the kind of man that one day I'll fall in love with, bas thoda wait aur sath mei kar lete hain. I love you💕</p>`
+    },
+    {
+      id:"l5",
+      title:"For 25 year old Aayan 🌼",
+      meta:"From 23 year old Minal",
+      html:`<p>HAPPY BIRTHDAYYYY!!!🎂</p>
+            <p>Happy birthday my love. Mera big baby mashallah 25 ka ho gayaaa.Every version of you,the cute and playful 5-year-old, the curious 10-year-old, the unsure 15-year-old, the determined 20-year-old — all of them led to mera hot hot, cute cute precious big baby. And I feel like the luckiest person to love you. Jab hum mile the tab mai 21 ki thi aur aap 23 years ke.Ye hamara 2nd birthday sath mei hai aur mai chahti hu aane wale saare birthdays mai apke sath rahu. Maine nahi socha tha ki mai tumhe itna zyada chahne lagungi.</p>
+            <p>Maine suna tha long distance bohot mushkil hota hai. Lekin apne mujhe samjhaya ki hum to hamesha sath hi hain chahe kitna bhi distance ho Big Baby aur uski Princess hamesha sath hain. Shayad tumhe pata nahi hai lekin tum mere liye behad precious ho. Mai kabhi kabhi thoda gussa ho jati hu lekin mai bas tumhe miss karti hu...bohot saara se bhi thoda zyada</p>
+            <p>Aur tumhare sath bhi rehna chahti hu. Tumne aaj mujhse poocha meri life mei aaj kal kis cheez se mujhe sukoon milta hai, maine bola sone se. ye jhoot tha. Mujhe sirf tumhare paas aane se sukoon milta hai, tabhi to fever mei bhi tumse balcony mei aa kar baat kar rahi thi. Thode budhu bhi ho tum, lekin mere budhu ho. </p>
+            <p>Tum hamesha mere sath rehna, mai koshish karungi ki mai tumhe behad mohabbat se rakhu aur mai apke liye best bhi banne ki koshish karti rahungi kyuki mera big baby itna zyada precious hai ki wo sirf best hi deserve karta hai </p>
+            <p>Mai chahti hu tum har cheez mei successful ho aur mai hamesha apki biggest fan banke apko cheer bhi karti rahu. Mera dil karta hai tumhare arms mei wrapped rahu, bas tumhare paas rahu. Tum mera sukoon ho, meri safe space ho, mera future ho aur mera ghar ho</p>
+            <p>I love youuuuuuuuuuuuuuuu. Bohottttttt saara wala.</p>
+            <p>Happy Birthdayyyyyy💖</p>`
+    }
+  ];
+
+  const overlay = document.getElementById("overlay");
+  const titleEl = document.getElementById("letterTitle");
+  const metaEl = document.getElementById("letterMeta");
+  const bodyEl = document.getElementById("letterBody");
+  const closeX = document.querySelector(".close-x");
+  const nextBtn = document.getElementById("nextBtn");
+  const prevBtn = document.getElementById("prevBtn");
+
+  let currentIndex = 0;
+
+  function openLetterById(id){
+    const idx = LETTERS.findIndex(l => l.id === id);
+    if(idx === -1) return;
+    currentIndex = idx;
+    const l = LETTERS[idx];
+    titleEl.textContent = l.title;
+    metaEl.textContent = l.meta;
+    bodyEl.innerHTML = l.html;
+    overlay.classList.add("active");
+    overlay.setAttribute("aria-hidden","false");
+    // focus trap entry
+    nextBtn.focus();
+  }
+
+  // Wire buttons
+  document.querySelectorAll(".cute-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      openLetterById(btn.dataset.letter);
+    });
+  });
+
+  // Navigation
+  function show(index){
+    const len = LETTERS.length;
+    currentIndex = (index + len) % len;
+    const l = LETTERS[currentIndex];
+    titleEl.textContent = l.title;
+    metaEl.textContent = l.meta;
+    bodyEl.innerHTML = l.html;
+  }
+  nextBtn.addEventListener("click", ()=> show(currentIndex+1));
+  prevBtn.addEventListener("click", ()=> show(currentIndex-1));
+
+  // Close interactions
+  function closeOverlay(){
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden","true");
+  }
+  closeX.addEventListener("click", closeOverlay);
+  overlay.addEventListener("click", (e)=> {
+    if(e.target === overlay) closeOverlay();
+  });
+  window.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape") closeOverlay();
+    if(!overlay.classList.contains("active")) return;
+    if(e.key === "ArrowRight") show(currentIndex+1);
+    if(e.key === "ArrowLeft") show(currentIndex-1);
+  });
+</script>
+</body>
+</html>
