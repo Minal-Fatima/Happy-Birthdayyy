@@ -1,0 +1,7362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  >
+
+  <title>For You ♡</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Handlee&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+
+    /* ============================================================
+       RESET
+    ============================================================ */
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: #120f17;
+      color: white;
+      font-family: "DM Sans", sans-serif;
+      touch-action: manipulation;
+    }
+
+    button {
+      font: inherit;
+    }
+
+
+    /* ============================================================
+       APP
+    ============================================================ */
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+
+      background:
+        radial-gradient(
+          circle at 50% 25%,
+          rgba(244, 180, 205, .13),
+          transparent 36%
+        ),
+        linear-gradient(
+          180deg,
+          #17131d 0%,
+          #211725 52%,
+          #151119 100%
+        );
+    }
+
+
+    /* ============================================================
+       SCENES
+    ============================================================ */
+
+    .scene {
+      position: absolute;
+      inset: 0;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+
+      transform: scale(1.025);
+
+      transition:
+        opacity .9s ease,
+        transform 1s cubic-bezier(.2,.8,.2,1),
+        visibility 0s linear 1s;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+
+      transform: scale(1);
+
+      transition:
+        opacity .9s ease,
+        transform 1s cubic-bezier(.2,.8,.2,1);
+    }
+
+
+    /* ============================================================
+       GLOBAL DREAMY BACKGROUND
+    ============================================================ */
+
+    .background-glow {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .background-glow::before,
+    .background-glow::after {
+      content: "";
+      position: absolute;
+
+      width: 65vw;
+      height: 65vw;
+
+      max-width: 700px;
+      max-height: 700px;
+
+      border-radius: 50%;
+
+      filter: blur(110px);
+
+      opacity: .15;
+    }
+
+    .background-glow::before {
+      left: -25%;
+      top: 0;
+
+      background: #e38fae;
+    }
+
+    .background-glow::after {
+      right: -25%;
+      bottom: -15%;
+
+      background: #9b82c6;
+    }
+
+
+    /* ============================================================
+       FLOATING HEARTS
+    ============================================================ */
+
+    #backgroundHearts {
+      position: absolute;
+      inset: 0;
+
+      overflow: hidden;
+
+      pointer-events: none;
+
+      z-index: 2;
+    }
+
+    .background-heart {
+      position: absolute;
+
+      left: var(--x);
+      bottom: -70px;
+
+      color: var(--heart-color);
+
+      font-size: var(--heart-size);
+
+      opacity: var(--heart-opacity);
+
+      filter:
+        blur(var(--heart-blur))
+        drop-shadow(
+          0 0 12px
+          rgba(255, 190, 210, .18)
+        );
+
+      animation:
+        backgroundHeartFloat
+        var(--heart-duration)
+        linear
+        var(--heart-delay)
+        infinite;
+
+      will-change: transform, opacity;
+    }
+
+    @keyframes backgroundHeartFloat {
+
+      0% {
+        transform:
+          translate3d(0, 25px, 0)
+          rotate(-10deg)
+          scale(.8);
+
+        opacity: 0;
+      }
+
+      10% {
+        opacity: var(--heart-opacity);
+      }
+
+      45% {
+        transform:
+          translate3d(
+            var(--heart-drift),
+            -48vh,
+            0
+          )
+          rotate(8deg)
+          scale(1);
+      }
+
+      75% {
+        transform:
+          translate3d(
+            calc(var(--heart-drift) * -.45),
+            -78vh,
+            0
+          )
+          rotate(-5deg)
+          scale(1.08);
+      }
+
+      100% {
+        transform:
+          translate3d(
+            var(--heart-drift),
+            -120vh,
+            0
+          )
+          rotate(12deg)
+          scale(.75);
+
+        opacity: 0;
+      }
+    }
+
+
+    /* ============================================================
+       CAMERA
+       Keep this deliberately subtle and TOP-RIGHT.
+    ============================================================ */
+
+    #cameraBox {
+      position: fixed !important;
+
+      top: 14px !important;
+      right: 14px !important;
+      bottom: auto !important;
+      left: auto !important;
+
+      width: 82px;
+      height: 62px;
+
+      overflow: hidden;
+
+      border-radius: 18px;
+
+      background:
+        rgba(255,255,255,.035);
+
+      border:
+        1px solid
+        rgba(255,255,255,.13);
+
+      backdrop-filter: blur(12px);
+
+      opacity: .46;
+
+      z-index: 500;
+
+      box-shadow:
+        0 12px 35px rgba(0,0,0,.16),
+        inset 0 1px 0 rgba(255,255,255,.08);
+
+      transition:
+        opacity .4s ease,
+        transform .4s ease;
+    }
+
+    #cameraBox:hover {
+      opacity: .72;
+      transform: translateY(1px);
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+
+      object-fit: cover;
+
+      transform: scaleX(-1);
+    }
+
+    #cameraStatus {
+      position: fixed !important;
+
+      top: 83px !important;
+      right: 15px !important;
+      bottom: auto !important;
+      left: auto !important;
+
+      padding: 7px 11px;
+
+      border-radius: 999px;
+
+      background:
+        rgba(20,15,25,.55);
+
+      border:
+        1px solid
+        rgba(255,255,255,.1);
+
+      backdrop-filter: blur(12px);
+
+      color:
+        rgba(255,255,255,.65);
+
+      font-size: 8px;
+
+      letter-spacing: .12em;
+
+      text-transform: uppercase;
+
+      z-index: 500;
+    }
+
+
+    /* ============================================================
+       TYPOGRAPHY
+    ============================================================ */
+
+    .eyebrow {
+      margin-bottom: 15px;
+
+      color:
+        rgba(255,255,255,.5);
+
+      font-size: 10px;
+
+      letter-spacing: .3em;
+
+      text-transform: uppercase;
+    }
+
+    .serif {
+      font-family:
+        "Cormorant Garamond",
+        serif;
+    }
+
+    .script {
+      font-family:
+        "Handlee",
+        cursive;
+    }
+
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+
+    .primary-btn {
+      border: 0;
+
+      padding: 15px 28px;
+
+      border-radius: 999px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #ffe5ea,
+          #f2c1d0
+        );
+
+      color: #402936;
+
+      font-weight: 600;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 16px 45px
+        rgba(240,160,190,.2);
+
+      transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-3px);
+
+      box-shadow:
+        0 22px 55px
+        rgba(240,160,190,.3);
+    }
+
+    .primary-btn:active {
+      transform: scale(.96);
+    }
+
+    .secondary-btn {
+      border:
+        1px solid
+        rgba(255,255,255,.14);
+
+      padding: 11px 18px;
+
+      border-radius: 999px;
+
+      background:
+        rgba(255,255,255,.06);
+
+      color:
+        rgba(255,255,255,.82);
+
+      cursor: pointer;
+
+      backdrop-filter: blur(12px);
+    }
+
+
+    /* ============================================================
+       LANDING
+    ============================================================ */
+
+    #landing {
+      text-align: center;
+      padding: 30px;
+    }
+
+    .landing-content {
+      position: relative;
+
+      z-index: 10;
+
+      width: min(650px, 92vw);
+    }
+
+    .landing-heart {
+      width: 108px;
+      height: 108px;
+
+      margin:
+        0 auto 28px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 50%;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(255,215,226,.18),
+          rgba(255,215,226,.025)
+        );
+
+      border:
+        1px solid
+        rgba(255,220,230,.17);
+
+      box-shadow:
+        0 0 80px
+        rgba(244,174,199,.13);
+
+      animation:
+        landingPulse
+        3s ease-in-out
+        infinite;
+    }
+
+    .landing-heart span {
+      color: #ffdce5;
+
+      font-size: 47px;
+
+      text-shadow:
+        0 0 30px
+        rgba(255,185,210,.5);
+    }
+
+    @keyframes landingPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.06);
+      }
+    }
+
+    .landing-title {
+      margin: 0;
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size:
+        clamp(58px, 13vw, 110px);
+
+      line-height: .84;
+
+      font-weight: 500;
+
+      color: #fff4f4;
+    }
+
+    .landing-subtitle {
+      max-width: 440px;
+
+      margin:
+        27px auto 35px;
+
+      color:
+        rgba(255,255,255,.63);
+
+      font-size: 14px;
+
+      line-height: 1.7;
+    }
+
+    .gesture-hint {
+      margin-top: 16px;
+
+      color:
+        rgba(255,255,255,.3);
+
+      font-size: 9px;
+
+      letter-spacing: .12em;
+
+      text-transform: uppercase;
+    }
+
+
+    /* ============================================================
+       CAKE
+       ORIGINAL VISUAL STYLE PRESERVED
+    ============================================================ */
+
+    #cake {
+      background:
+        radial-gradient(
+          circle at 50% 45%,
+          rgba(255,200,218,.1),
+          transparent 40%
+        );
+    }
+
+    .cake-wrapper {
+      position: relative;
+
+      z-index: 20;
+
+      width: min(460px, 92vw);
+
+      text-align: center;
+    }
+
+    .cake-title {
+      margin: 0 0 8px;
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size:
+        clamp(43px, 10vw, 70px);
+
+      font-weight: 500;
+
+      color: #fff3f1;
+    }
+
+    .cake-instruction {
+      margin-bottom: 24px;
+
+      color:
+        rgba(255,255,255,.56);
+
+      font-size: 13px;
+    }
+
+    .cake {
+      position: relative;
+
+      width: 320px;
+      height: 300px;
+
+      margin:
+        0 auto 15px;
+
+      transform:
+        translateY(5px);
+
+      filter:
+        drop-shadow(
+          0 30px 30px
+          rgba(0,0,0,.25)
+        );
+
+      animation:
+        cakeFloat
+        4s ease-in-out
+        infinite;
+    }
+
+    @keyframes cakeFloat {
+
+      0%,
+      100% {
+        transform:
+          translateY(5px);
+      }
+
+      50% {
+        transform:
+          translateY(-5px);
+      }
+    }
+
+    .cake-plate {
+      position: absolute;
+
+      left: 50%;
+      bottom: 15px;
+
+      width: 315px;
+      height: 34px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 50%;
+
+      background:
+        linear-gradient(
+          180deg,
+          #fff4f1,
+          #d8b9c1
+        );
+
+      box-shadow:
+        0 10px 25px
+        rgba(0,0,0,.28),
+
+        inset 0 3px 4px
+        rgba(255,255,255,.7);
+    }
+
+    .cake-plate::after {
+      content: "";
+
+      position: absolute;
+
+      left: 50%;
+      top: 7px;
+
+      width: 250px;
+      height: 12px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 50%;
+
+      background:
+        rgba(180,125,145,.18);
+    }
+
+    .cake-bottom {
+      position: absolute;
+
+      left: 50%;
+      bottom: 36px;
+
+      width: 260px;
+      height: 78px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius:
+        15px 15px 28px 28px;
+
+      background:
+        linear-gradient(
+          180deg,
+          #e8a6aa 0%,
+          #d98c94 45%,
+          #c97683 100%
+        );
+
+      box-shadow:
+        inset 0 7px 0
+        rgba(255,255,255,.18),
+
+        inset 0 -13px 20px
+        rgba(116,49,68,.15);
+    }
+
+    .cake-bottom::before {
+      content: "";
+
+      position: absolute;
+
+      left: 0;
+      right: 0;
+      top: 14px;
+
+      height: 5px;
+
+      background:
+        rgba(255,236,231,.42);
+
+      box-shadow:
+        0 28px 0
+        rgba(255,236,231,.22);
+    }
+
+    .cake-middle {
+      position: absolute;
+
+      left: 50%;
+      bottom: 101px;
+
+      width: 245px;
+      height: 73px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius:
+        16px 16px 23px 23px;
+
+      background:
+        linear-gradient(
+          180deg,
+          #f0b8b4,
+          #df999d
+        );
+
+      box-shadow:
+        inset 0 7px 0
+        rgba(255,255,255,.22),
+
+        inset 0 -10px 18px
+        rgba(130,60,75,.1);
+    }
+
+    .cake-middle::before {
+      content: "";
+
+      position: absolute;
+
+      left: 13px;
+      right: 13px;
+      top: 12px;
+
+      height: 13px;
+
+      border-radius: 50%;
+
+      background:
+        #fff1e9;
+
+      opacity: .8;
+    }
+
+    .cake-top-layer {
+      position: absolute;
+
+      left: 50%;
+      bottom: 164px;
+
+      width: 225px;
+      height: 65px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius:
+        16px 16px 20px 20px;
+
+      background:
+        linear-gradient(
+          180deg,
+          #edaaa9,
+          #d98e96
+        );
+
+      box-shadow:
+        inset 0 6px 0
+        rgba(255,255,255,.22);
+    }
+
+    .cake-frosting {
+      position: absolute;
+
+      left: 50%;
+      bottom: 200px;
+
+      width: 242px;
+      height: 48px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 50%;
+
+      background:
+        linear-gradient(
+          180deg,
+          #fff6ef,
+          #f7d9d4
+        );
+
+      box-shadow:
+        0 5px 13px
+        rgba(104,54,70,.1);
+    }
+
+    .drips {
+      position: absolute;
+
+      left: 50%;
+      bottom: 178px;
+
+      width: 238px;
+      height: 47px;
+
+      transform:
+        translateX(-50%);
+
+      z-index: 5;
+    }
+
+    .drip {
+      position: absolute;
+
+      top: 0;
+
+      width: 30px;
+
+      background:
+        #fff0e9;
+
+      border-radius:
+        0 0 18px 18px;
+    }
+
+    .drip:nth-child(1) {
+      left: 13px;
+      height: 31px;
+    }
+
+    .drip:nth-child(2) {
+      left: 52px;
+      height: 43px;
+    }
+
+    .drip:nth-child(3) {
+      left: 99px;
+      height: 27px;
+    }
+
+    .drip:nth-child(4) {
+      left: 145px;
+      height: 39px;
+    }
+
+    .drip:nth-child(5) {
+      right: 12px;
+      height: 25px;
+    }
+
+    .cake-decoration {
+      position: absolute;
+
+      z-index: 12;
+
+      width: 10px;
+      height: 10px;
+
+      border-radius: 50%;
+
+      box-shadow:
+        0 0 5px
+        rgba(255,255,255,.2);
+    }
+
+    .dec-1 {
+      left: 93px;
+      bottom: 121px;
+      background: #f6d59b;
+    }
+
+    .dec-2 {
+      left: 130px;
+      bottom: 137px;
+      background: #dca5c9;
+    }
+
+    .dec-3 {
+      left: 177px;
+      bottom: 115px;
+      background: #f4c1bd;
+    }
+
+    .dec-4 {
+      right: 91px;
+      bottom: 130px;
+      background: #c9b4dc;
+    }
+
+    .dec-5 {
+      right: 115px;
+      bottom: 89px;
+      background: #f3d59c;
+    }
+
+    .dec-6 {
+      left: 104px;
+      bottom: 69px;
+      background: #e7b3bd;
+    }
+
+    .berry {
+      position: absolute;
+
+      z-index: 14;
+
+      width: 13px;
+      height: 13px;
+
+      border-radius: 50%;
+
+      background:
+        radial-gradient(
+          circle at 35% 28%,
+          #fff,
+          #e99bad 25%,
+          #b65f78 100%
+        );
+
+      box-shadow:
+        0 3px 6px
+        rgba(100,40,55,.2);
+    }
+
+    .berry.one {
+      left: 82px;
+      bottom: 206px;
+    }
+
+    .berry.two {
+      right: 79px;
+      bottom: 204px;
+    }
+
+    .berry.three {
+      left: 150px;
+      bottom: 212px;
+    }
+
+    .candle {
+      position: absolute;
+
+      z-index: 30;
+
+      left: 50%;
+      bottom: 230px;
+
+      width: 23px;
+      height: 76px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius:
+        9px 9px 6px 6px;
+
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #f1a9ba 0,
+          #f1a9ba 8px,
+          #ffe7eb 8px,
+          #ffe7eb 16px
+        );
+
+      box-shadow:
+        0 5px 12px
+        rgba(85,39,55,.18);
+    }
+
+    .candle::before {
+      content: "";
+
+      position: absolute;
+
+      left: 50%;
+      bottom: -4px;
+
+      width: 31px;
+      height: 12px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 50%;
+
+      background:
+        #fff0e8;
+    }
+
+    .wick {
+      position: absolute;
+
+      top: -12px;
+      left: 50%;
+
+      width: 3px;
+      height: 12px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 50%;
+
+      background:
+        #3a2529;
+    }
+
+    .flame {
+      position: absolute;
+
+      top: -48px;
+      left: 50%;
+
+      width: 29px;
+      height: 42px;
+
+      transform:
+        translateX(-50%)
+        rotate(45deg);
+
+      border-radius:
+        50% 50% 50% 0;
+
+      background:
+        linear-gradient(
+          135deg,
+          #fff7b7,
+          #ffc16f 65%,
+          #f08d72
+        );
+
+      box-shadow:
+        0 0 22px
+        rgba(255,189,108,.7),
+
+        0 0 55px
+        rgba(255,173,117,.25);
+
+      animation:
+        flameFlicker
+        .18s
+        ease-in-out
+        infinite alternate;
+    }
+
+    .flame::after {
+      content: "";
+
+      position: absolute;
+
+      inset: 7px;
+
+      border-radius:
+        50% 50% 50% 0;
+
+      background:
+        #fffbe0;
+    }
+
+    @keyframes flameFlicker {
+
+      from {
+        transform:
+          translateX(-50%)
+          rotate(42deg)
+          scale(.94);
+      }
+
+      to {
+        transform:
+          translateX(-50%)
+          rotate(49deg)
+          scale(1.08);
+      }
+    }
+
+    .cake-blown .flame {
+      opacity: 0;
+
+      transform:
+        translateX(-50%)
+        scale(.1);
+
+      transition: .35s ease;
+    }
+
+    .blow-meter {
+      width: min(270px, 72vw);
+      height: 6px;
+
+      margin: 0 auto 15px;
+
+      overflow: hidden;
+
+      border-radius: 999px;
+
+      background:
+        rgba(255,255,255,.08);
+    }
+
+    #blowMeterFill {
+      width: 0%;
+      height: 100%;
+
+      border-radius: inherit;
+
+      background:
+        linear-gradient(
+          90deg,
+          #e7a5bb,
+          #ffe0bd
+        );
+
+      transition:
+        width .1s linear;
+    }
+
+
+    /* ============================================================
+       GARDEN
+    ============================================================ */
+
+    #garden {
+      align-items: flex-end;
+
+      background:
+        radial-gradient(
+          circle at 50% 22%,
+          rgba(228,182,204,.1),
+          transparent 36%
+        ),
+        linear-gradient(
+          180deg,
+          #181521,
+          #201a2a 48%,
+          #151219
+        );
+
+      transition:
+        background 1.5s ease;
+    }
+
+    .garden-world {
+      position: absolute;
+      inset: 0;
+
+      overflow: hidden;
+
+      isolation: isolate;
+    }
+
+    /* subtle stars */
+
+    .garden-world::before {
+      content: "";
+
+      position: absolute;
+      inset: 0;
+
+      z-index: 3;
+
+      pointer-events: none;
+
+      opacity: .48;
+
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(255,238,222,.7) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 23% 13%, rgba(255,230,240,.55) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 35% 27%, rgba(255,240,225,.4) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 49% 12%, rgba(255,230,240,.5) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 63% 25%, rgba(255,240,230,.45) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 78% 16%, rgba(255,235,245,.6) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 90% 30%, rgba(255,240,230,.45) 0 1px, transparent 1.5px);
+    }
+
+    .garden-world::after {
+      content: "";
+
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: 0;
+
+      height: 42%;
+
+      z-index: 6;
+
+      pointer-events: none;
+
+      background:
+        radial-gradient(
+          ellipse at 50% 100%,
+          rgba(30,24,37,.98) 0%,
+          rgba(28,21,34,.92) 48%,
+          transparent 76%
+        );
+    }
+
+    .garden-top {
+      position: absolute;
+
+      left: 5vw;
+      top: 6vh;
+
+      z-index: 50;
+    }
+
+    .garden-title {
+      margin: 0;
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size:
+        clamp(37px, 8vw, 60px);
+
+      line-height: .9;
+
+      font-weight: 500;
+
+      color:
+        rgba(255,247,246,.95);
+
+      text-shadow:
+        0 8px 35px rgba(0,0,0,.2);
+    }
+
+    .garden-progress {
+      margin-top: 10px;
+
+      color:
+        rgba(255,255,255,.5);
+
+      font-size: 11px;
+
+      letter-spacing: .08em;
+    }
+
+
+    /* moon */
+
+    .moon {
+      position: absolute;
+
+      z-index: 20;
+
+      right: 11vw;
+      top: 8vh;
+
+      width: 85px;
+      height: 85px;
+
+      border-radius: 50%;
+
+      border: 0;
+
+      background:
+        radial-gradient(
+          circle at 35% 28%,
+          #fffef4,
+          #f4dedc 62%,
+          #ddc1d1
+        );
+
+      box-shadow:
+        0 0 60px
+        rgba(255,237,225,.2);
+
+      cursor: pointer;
+
+      transition:
+        box-shadow .5s ease,
+        transform .5s ease;
+    }
+
+    .moon:hover {
+      transform: scale(1.05);
+    }
+
+    .moon.secret-found {
+      box-shadow:
+        0 0 110px
+        rgba(255,220,230,.55);
+    }
+
+    .moon-crater {
+      position: absolute;
+
+      border-radius: 50%;
+
+      background:
+        rgba(150,120,140,.09);
+    }
+
+    .moon-crater:nth-child(1) {
+      width: 17px;
+      height: 11px;
+
+      left: 19px;
+      top: 20px;
+    }
+
+    .moon-crater:nth-child(2) {
+      width: 11px;
+      height: 8px;
+
+      right: 20px;
+      bottom: 22px;
+    }
+
+    .moon-crater:nth-child(3) {
+      width: 7px;
+      height: 7px;
+
+      right: 25px;
+      top: 42px;
+    }
+
+
+    /* secret */
+
+    #secretMessage {
+      position: absolute;
+
+      z-index: 60;
+
+      top: 19vh;
+      left: 50%;
+
+      width: max-content;
+      max-width: 90vw;
+
+      padding: 9px 15px;
+
+      border-radius: 999px;
+
+      transform:
+        translateX(-50%)
+        translateY(-15px);
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      background:
+        rgba(255,255,255,.07);
+
+      border:
+        1px solid
+        rgba(255,255,255,.1);
+
+      backdrop-filter: blur(12px);
+
+      font-family:
+        "Handlee",
+        cursive;
+
+      font-size: 13px;
+
+      color:
+        rgba(255,232,238,.85);
+
+      transition:
+        opacity .5s ease,
+        transform .5s ease;
+    }
+
+    #secretMessage.show {
+      opacity: 1;
+
+      transform:
+        translateX(-50%)
+        translateY(0);
+    }
+
+
+    /* ============================================================
+       GROUND / HILLS
+       Flowers now visually grow out of this foreground.
+    ============================================================ */
+
+    .hill {
+      position: absolute;
+
+      bottom: -15vh;
+
+      border-radius:
+        50% 50% 0 0;
+
+      background:
+        #0e0c12;
+
+      z-index: 5;
+
+      pointer-events: none;
+    }
+
+    .hill.one {
+      left: -20vw;
+
+      width: 85vw;
+      height: 40vh;
+    }
+
+    .hill.two {
+      right: -25vw;
+
+      width: 100vw;
+      height: 48vh;
+
+      background:
+        #18141f;
+    }
+
+
+    /* ============================================================
+       FIREFLIES
+    ============================================================ */
+
+    #fireflyField {
+      position: absolute;
+      inset: 0;
+
+      z-index: 8;
+
+      pointer-events: none;
+    }
+
+    .firefly {
+      position: absolute;
+
+      left: var(--x);
+      top: var(--y);
+
+      width: var(--size);
+      height: var(--size);
+
+      border-radius: 50%;
+
+      background:
+        #ffe5a7;
+
+      box-shadow:
+        0 0 14px
+        rgba(255,224,156,.75);
+
+      opacity: .25;
+
+      animation:
+        fireflyMove
+        var(--duration)
+        ease-in-out
+        var(--delay)
+        infinite alternate;
+    }
+
+    @keyframes fireflyMove {
+
+      from {
+        transform:
+          translate(0,0)
+          scale(.8);
+
+        opacity: .15;
+      }
+
+      to {
+        transform:
+          translate(
+            var(--dx),
+            var(--dy)
+          )
+          scale(1.25);
+
+        opacity: .85;
+      }
+    }
+
+
+    /* ============================================================
+       FLOWER FIELD
+    ============================================================ */
+
+    #flowerField {
+      position: absolute;
+      inset: 0;
+
+      z-index: 25;
+
+      pointer-events: auto;
+    }
+
+    .flower {
+      position: absolute;
+
+      left: var(--x);
+      bottom: var(--bottom);
+
+      width: var(--size);
+      height: var(--size);
+
+      transform:
+        translateY(8px)
+        rotate(var(--rotation));
+
+      cursor: pointer;
+
+      user-select: none;
+
+      transition:
+        filter .35s ease,
+        transform .35s ease;
+
+      transform-origin:
+        center 90%;
+    }
+
+    .flower:hover {
+      transform:
+        translateY(5px)
+        rotate(var(--rotation))
+        scale(1.08);
+
+      filter:
+        brightness(1.08)
+        drop-shadow(
+          0 0 15px
+          rgba(255,200,220,.25)
+        );
+    }
+
+    .flower::after {
+      content: "";
+
+      position: absolute;
+
+      left: 50%;
+      bottom: 1px;
+
+      width: 76%;
+      height: 12px;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 50%;
+
+      background:
+        radial-gradient(
+          ellipse,
+          rgba(7,8,11,.65),
+          transparent 72%
+        );
+
+      filter: blur(3px);
+
+      opacity: .75;
+
+      pointer-events: none;
+    }
+
+    .flower.collected {
+      pointer-events: none;
+
+      animation:
+        flowerCollected
+        .8s
+        cubic-bezier(.2,.8,.2,1)
+        forwards;
+    }
+
+    @keyframes flowerCollected {
+
+      0% {
+        opacity: 1;
+
+        transform:
+          translateY(8px)
+          rotate(var(--rotation))
+          scale(1);
+      }
+
+      25% {
+        transform:
+          translateY(-15px)
+          rotate(
+            calc(var(--rotation) - 8deg)
+          )
+          scale(1.17);
+      }
+
+      100% {
+        opacity: 0;
+
+        transform:
+          translateY(-180px)
+          rotate(35deg)
+          scale(.12);
+      }
+    }
+
+
+    /* flower */
+
+    .flower-head {
+      position: absolute;
+
+      left: 50%;
+      top: 8%;
+
+      width: 48%;
+      height: 48%;
+
+      transform:
+        translateX(-50%);
+
+      filter:
+        drop-shadow(
+          0 8px 12px
+          rgba(0,0,0,.2)
+        );
+    }
+
+    .petal {
+      position: absolute;
+
+      left: 27%;
+      top: 17%;
+
+      width: 46%;
+      height: 65%;
+
+      border-radius:
+        50% 50% 45% 45%;
+
+      background:
+        var(--petal-main);
+
+      box-shadow:
+        inset 0 3px 5px
+        rgba(255,255,255,.18);
+    }
+
+    .petal:nth-child(1) {
+      transform:
+        translateY(-48%);
+    }
+
+    .petal:nth-child(2) {
+      transform:
+        rotate(72deg)
+        translateY(-48%);
+    }
+
+    .petal:nth-child(3) {
+      transform:
+        rotate(144deg)
+        translateY(-48%);
+    }
+
+    .petal:nth-child(4) {
+      transform:
+        rotate(216deg)
+        translateY(-48%);
+    }
+
+    .petal:nth-child(5) {
+      transform:
+        rotate(288deg)
+        translateY(-48%);
+    }
+
+    .flower-center {
+      position: absolute;
+
+      left: 50%;
+      top: 50%;
+
+      width: 22%;
+      height: 22%;
+
+      transform:
+        translate(-50%, -50%);
+
+      border-radius: 50%;
+
+      background:
+        radial-gradient(
+          circle at 35% 30%,
+          #fff5c9,
+          #eab978
+        );
+
+      box-shadow:
+        0 0 15px
+        rgba(255,220,150,.25);
+    }
+
+    .stem {
+      position: absolute;
+
+      left: 50%;
+      top: 52%;
+
+      width: 5px;
+      height: 52%;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 99px;
+
+      background:
+        linear-gradient(
+          180deg,
+          #7ca286,
+          #476d55
+        );
+    }
+
+    .leaf {
+      position: absolute;
+
+      top: 72%;
+
+      width: 30%;
+      height: 15%;
+
+      border-radius:
+        100% 0 100% 0;
+
+      background:
+        #6f967b;
+    }
+
+    .leaf.left {
+      left: 20%;
+
+      transform:
+        rotate(-28deg);
+    }
+
+    .leaf.right {
+      right: 20%;
+
+      transform:
+        rotate(28deg)
+        scaleX(-1);
+    }
+
+    .flower-number {
+      position: absolute;
+
+      z-index: 20;
+
+      top: -5px;
+      right: -7px;
+
+      width: 26px;
+      height: 26px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 50%;
+
+      background:
+        rgba(42, 9, 79, 0.75);
+
+      border:
+        1px solid
+        rgba(255,255,255,.15);
+
+      backdrop-filter: blur(8px);
+
+      color:
+        rgba(255,255,255,.75);
+
+      font-size: 9px;
+    }
+
+
+    /* ============================================================
+       GARDEN UI
+    ============================================================ */
+
+    .garden-hint {
+      position: absolute;
+
+      z-index: 60;
+
+      left: 50%;
+      bottom: 5vh;
+
+      transform:
+        translateX(-50%);
+
+      width: max-content;
+      max-width: 88vw;
+
+      text-align: center;
+
+      color:
+        rgba(255,255,255,.48);
+
+      font-size: 11px;
+
+      transition:
+        opacity .6s ease,
+        transform .6s ease;
+    }
+
+    .garden-complete {
+      position: absolute;
+
+      z-index: 70;
+
+      left: 50%;
+      bottom: 11vh;
+
+      transform:
+        translateX(-50%)
+        translateY(20px);
+
+      text-align: center;
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      transition:
+        opacity .8s ease,
+        transform .8s ease;
+    }
+
+    .garden-complete.show {
+      opacity: 1;
+
+      transform:
+        translateX(-50%)
+        translateY(0);
+    }
+
+    .garden-complete-title {
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size: 35px;
+
+      color:
+        #fff0f1;
+
+      text-shadow:
+        0 0 35px rgba(255,170,200,.18);
+    }
+
+    .garden-complete-subtitle {
+      margin-top: 4px;
+
+      font-family:
+        "Handlee",
+        cursive;
+
+      color:
+        rgba(255,255,255,.62);
+    }
+
+    .heart-ready {
+      position: absolute;
+
+      z-index: 75;
+
+      left: 50%;
+      bottom: 5vh;
+
+      transform:
+        translateX(-50%);
+
+      padding: 9px 15px;
+
+      border-radius: 999px;
+
+      background:
+        rgba(255,255,255,.06);
+
+      border:
+        1px solid
+        rgba(255,255,255,.1);
+
+      color:
+        rgba(255,255,255,.6);
+
+      font-size: 10px;
+
+      letter-spacing: .1em;
+
+      text-transform: uppercase;
+
+      opacity: 0;
+
+      transition:
+        opacity .5s ease;
+    }
+
+    .heart-ready.show {
+      opacity: 1;
+    }
+
+
+    /* ============================================================
+       MEMORY SCREEN
+    ============================================================ */
+
+    #memoryModal {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 300;
+
+      display: flex;
+
+      background:
+        rgba(9,7,12,.97);
+
+      opacity: 0;
+
+      visibility: hidden;
+
+      pointer-events: none;
+
+      transition:
+        opacity .5s ease,
+        visibility 0s linear .5s;
+    }
+
+    #memoryModal.open {
+      opacity: 1;
+
+      visibility: visible;
+
+      pointer-events: auto;
+
+      transition:
+        opacity .5s ease;
+    }
+
+    .memory-screen {
+      position: relative;
+
+      width: 100%;
+      height: 100%;
+
+      overflow: hidden;
+    }
+
+    .memory-image-wrap {
+      position: absolute;
+
+      inset: 0;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      padding:
+        58px 12px 125px;
+    }
+
+    #memoryImage {
+      max-width: 100%;
+      max-height: 100%;
+
+      width: auto;
+      height: auto;
+
+      object-fit: contain;
+
+      border-radius: 4px;
+
+      opacity: 0;
+
+      transform:
+        scale(.96);
+
+      transition:
+        opacity .6s ease,
+        transform .7s cubic-bezier(.2,.8,.2,1);
+    }
+
+    #memoryModal.has-image #memoryImage {
+      opacity: 1;
+
+      transform:
+        scale(1);
+    }
+
+    .memory-placeholder {
+      width: min(700px, 90vw);
+      height: min(75vh, 700px);
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      border:
+        1px dashed
+        rgba(255,255,255,.18);
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(245,190,210,.07),
+          rgba(180,160,210,.07)
+        );
+
+      color:
+        rgba(255,255,255,.45);
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size: 24px;
+
+      text-align: center;
+
+      padding: 30px;
+    }
+
+    .memory-top {
+      position: absolute;
+
+      z-index: 10;
+
+      top: 18px;
+      left: 18px;
+      right: 18px;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .memory-number {
+      padding: 8px 13px;
+
+      border-radius: 999px;
+
+      background:
+        rgba(255,255,255,.07);
+
+      border:
+        1px solid
+        rgba(255,255,255,.1);
+
+      backdrop-filter: blur(12px);
+
+      color:
+        rgba(255,255,255,.7);
+
+      font-size: 10px;
+
+      letter-spacing: .12em;
+    }
+
+    .memory-close {
+      width: 42px;
+      height: 42px;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      border: 0;
+
+      border-radius: 50%;
+
+      background:
+        rgba(255,255,255,.08);
+
+      color: white;
+
+      cursor: pointer;
+
+      font-size: 20px;
+    }
+
+    .memory-bottom {
+      position: absolute;
+
+      z-index: 10;
+
+      left: 18px;
+      right: 18px;
+      bottom: 20px;
+
+      display: flex;
+
+      align-items: flex-end;
+      justify-content: space-between;
+
+      gap: 15px;
+    }
+
+    .memory-copy {
+      min-width: 0;
+    }
+
+    .memory-title {
+      margin: 0;
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size:
+        clamp(28px, 7vw, 48px);
+
+      line-height: .95;
+
+      font-weight: 500;
+
+      color:
+        #fff5f4;
+    }
+
+    .memory-text {
+      margin:
+        8px 0 0;
+
+      max-width: 550px;
+
+      color:
+        rgba(255,255,255,.6);
+
+      font-size: 11px;
+
+      line-height: 1.5;
+    }
+
+    .next-memory {
+      flex-shrink: 0;
+
+      padding: 12px 16px;
+
+      border:
+        1px solid
+        rgba(255,255,255,.15);
+
+      border-radius: 999px;
+
+      background:
+        rgba(255,255,255,.08);
+
+      color:
+        rgba(255,255,255,.85);
+
+      cursor: pointer;
+
+      backdrop-filter: blur(12px);
+
+      font-size: 11px;
+    }
+
+
+    /* ============================================================
+       PETALS
+    ============================================================ */
+
+    #petalField {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 450;
+
+      pointer-events: none;
+
+      overflow: hidden;
+    }
+
+    .flying-petal {
+      position: absolute;
+
+      left: var(--start-x);
+      top: var(--start-y);
+
+      width: 14px;
+      height: 22px;
+
+      border-radius:
+        80% 20% 80% 20%;
+
+      background:
+        var(--petal-color);
+
+      box-shadow:
+        0 0 10px rgba(255,190,215,.2);
+
+      animation:
+        petalFly
+        .85s
+        cubic-bezier(.2,.8,.2,1)
+        forwards;
+    }
+
+    @keyframes petalFly {
+
+      0% {
+        transform:
+          translate(0,0)
+          rotate(0)
+          scale(.7);
+
+        opacity: .95;
+      }
+
+      100% {
+        transform:
+          translate(
+            var(--dx),
+            var(--dy)
+          )
+          rotate(
+            var(--rotation)
+          )
+          scale(.15);
+
+        opacity: 0;
+      }
+    }
+
+    #memoryCollectedToast {
+      position: fixed;
+
+      z-index: 500;
+
+      left: 50%;
+      top: 50%;
+
+      transform:
+        translate(-50%, -50%)
+        scale(.8);
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      font-family:
+        "Handlee",
+        cursive;
+
+      color:
+        #ffe6ec;
+
+      font-size: 18px;
+
+      text-shadow:
+        0 0 25px
+        rgba(255,180,205,.45);
+
+      transition:
+        opacity .4s ease,
+        transform .6s cubic-bezier(.2,.8,.2,1);
+    }
+
+    #memoryCollectedToast.show {
+      opacity: 1;
+
+      transform:
+        translate(-50%, -50%)
+        scale(1);
+    }
+
+
+    /* ============================================================
+       FINALE
+    ============================================================ */
+
+    #finale {
+      background:
+        radial-gradient(
+          circle at center,
+          rgba(244,153,190,.14),
+          transparent 45%
+        ),
+        linear-gradient(
+          180deg,
+          #100d14,
+          #1c121f
+        );
+
+      overflow: hidden;
+    }
+
+    #finale::before {
+      content: "";
+
+      position: absolute;
+      inset: -30%;
+
+      pointer-events: none;
+
+      background:
+        radial-gradient(
+          circle at center,
+          rgba(255,173,205,.12),
+          transparent 28%
+        );
+
+      filter: blur(45px);
+
+      opacity: .8;
+
+      animation:
+        finaleAtmosphere
+        5s
+        ease-in-out
+        infinite alternate;
+    }
+
+    @keyframes finaleAtmosphere {
+      from {
+        transform: scale(.92);
+        opacity: .45;
+      }
+
+      to {
+        transform: scale(1.08);
+        opacity: .9;
+      }
+    }
+
+    #heartReveal
+    /* ============================================================
+   GIANT WHOLE HEART — SINGLE REAL HEART SHAPE
+   ============================================================ */
+
+    #heartReveal {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    z-index: 20;
+
+    width: min(340px, 68vw);
+    height: min(310px, 62vw);
+
+    transform:
+        translate(-50%, -52%)
+        scale(.72);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition:
+        opacity 1s ease,
+        transform 1.5s cubic-bezier(.2,.8,.2,1);
+
+    filter:
+        drop-shadow(0 0 22px rgba(255,150,194,.38))
+        drop-shadow(0 0 55px rgba(255,120,175,.24));
+    }
+
+    #heartReveal.show {
+    opacity: 1;
+
+    transform:
+        translate(-50%, -52%)
+        scale(1);
+    }
+
+
+    /*
+    IMPORTANT:
+
+    This heart is NOT constructed from circles,
+    rounded rectangles, or pseudo-elements.
+
+    It is one single SVG silhouette.
+    */
+
+    #finalHeartSvg {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 100%;
+    height: 100%;
+
+    transform:
+        translate(-50%, -50%);
+
+    overflow: visible;
+
+    animation:
+        realHeartPulse
+        2.8s
+        ease-in-out
+        infinite;
+    }
+
+
+    #finalHeartPath {
+    fill: url(#realHeartGradient);
+
+    stroke:
+        rgba(255,225,237,.35);
+
+    stroke-width: .7;
+
+    transform-origin:
+        50% 50%;
+    }
+
+
+    /* ============================================================
+    REAL HEART PULSE
+    ============================================================ */
+
+    @keyframes realHeartPulse {
+
+    0%,
+    100% {
+        transform:
+        translate(-50%, -50%)
+        scale(.96);
+    }
+
+    50% {
+        transform:
+        translate(-50%, -50%)
+        scale(1.035);
+    }
+    }
+
+
+    /* ============================================================
+    HEART GLOW
+    ============================================================ */
+
+    .heart-glow {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 72%;
+    height: 72%;
+
+    transform:
+        translate(-50%, -50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+        ellipse at center,
+        rgba(255,177,207,.46) 0%,
+        rgba(255,135,181,.25) 30%,
+        rgba(239,104,161,.12) 52%,
+        transparent 72%
+        );
+
+    filter: blur(28px);
+
+    pointer-events: none;
+
+    animation:
+        heartGlowPulse
+        2.8s
+        ease-in-out
+        infinite;
+    }
+
+
+    @keyframes heartGlowPulse {
+
+    0%,
+    100% {
+        opacity: .62;
+
+        transform:
+        translate(-50%, -50%)
+        scale(.9);
+    }
+
+    50% {
+        opacity: .95;
+
+        transform:
+        translate(-50%, -50%)
+        scale(1.08);
+    }
+    }
+
+
+    /* ============================================================
+    INNER LIGHT
+    ============================================================ */
+
+    .heart-inner-light {
+    position: absolute;
+
+    left: 50%;
+    top: 43%;
+
+    width: 54%;
+    height: 54%;
+
+    transform:
+        translate(-50%, -50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+        circle,
+        rgba(255,255,255,.42),
+        rgba(255,229,240,.14) 34%,
+        transparent 72%
+        );
+
+    filter: blur(18px);
+
+    pointer-events: none;
+
+    animation:
+        innerHeartLight
+        2.8s
+        ease-in-out
+        infinite;
+    }
+
+
+    @keyframes innerHeartLight {
+
+    0%,
+    100% {
+        opacity: .48;
+
+        transform:
+        translate(-50%, -50%)
+        scale(.88);
+    }
+
+    50% {
+        opacity: .9;
+
+        transform:
+        translate(-50%, -50%)
+        scale(1.1);
+    }
+    }
+
+
+    /* ============================================================
+    HEART DISSOLVE
+    ============================================================ */
+
+    #heartReveal.dissolve {
+    animation:
+        heartDisappear
+        2.7s
+        cubic-bezier(.35,0,.65,1)
+        forwards;
+    }
+
+
+    #heartReveal.dissolve #finalHeartSvg {
+    animation:
+        heartDissolvePulse
+        2.7s
+        ease-in-out
+        forwards;
+    }
+
+
+    #heartReveal.dissolve .heart-glow {
+    animation:
+        heartGlowDisappear
+        2.7s
+        ease-out
+        forwards;
+    }
+
+
+    #heartReveal.dissolve .heart-inner-light {
+    animation:
+        heartLightDisappear
+        2.7s
+        ease-in
+        forwards;
+    }
+
+
+    @keyframes heartDisappear {
+
+    0% {
+        opacity: 1;
+
+        transform:
+        translate(-50%, -52%)
+        scale(1);
+    }
+
+    28% {
+        opacity: 1;
+
+        transform:
+        translate(-50%, -53%)
+        scale(1.045);
+    }
+
+    55% {
+        opacity: .82;
+
+        transform:
+        translate(-50%, -56%)
+        scale(1.09);
+    }
+
+    78% {
+        opacity: .38;
+
+        transform:
+        translate(-50%, -61%)
+        scale(1.16);
+
+        filter:
+        drop-shadow(
+            0 0 48px
+            rgba(255,139,190,.7)
+        )
+        blur(2px);
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+        translate(-50%, -67%)
+        scale(1.28);
+
+        filter:
+        drop-shadow(
+            0 0 75px
+            rgba(255,139,190,.3)
+        )
+        blur(10px);
+    }
+    }
+
+
+    @keyframes heartDissolvePulse {
+
+    0% {
+        transform:
+        translate(-50%, -50%)
+        scale(1);
+    }
+
+    35% {
+        transform:
+        translate(-50%, -50%)
+        scale(1.045);
+    }
+
+    65% {
+        transform:
+        translate(-50%, -50%)
+        scale(1.09);
+    }
+
+    100% {
+        transform:
+        translate(-50%, -50%)
+        scale(1.22);
+    }
+    }
+
+
+    @keyframes heartGlowDisappear {
+
+    0% {
+        opacity: .85;
+
+        transform:
+        translate(-50%, -50%)
+        scale(1);
+    }
+
+    55% {
+        opacity: .5;
+
+        transform:
+        translate(-50%, -50%)
+        scale(1.18);
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+        translate(-50%, -50%)
+        scale(1.45);
+    }
+    }
+
+
+    @keyframes heartLightDisappear {
+
+    0% {
+        opacity: .85;
+    }
+
+    55% {
+        opacity: .45;
+    }
+
+    100% {
+        opacity: 0;
+    }
+    }
+
+
+    /* ============================================================
+       PINK BUTTERFLIES
+    ============================================================ */
+
+    #butterflies {
+      position: absolute;
+      inset: 0;
+
+      z-index: 35;
+
+      pointer-events: none;
+
+      overflow: hidden;
+    }
+
+    .butterfly {
+      position: absolute;
+
+      left: 50%;
+      top: 50%;
+
+      width: var(--size);
+      height: calc(var(--size) * .72);
+
+      transform:
+        translate(-50%, -50%)
+        scale(.15);
+
+      opacity: 0;
+
+      animation:
+        butterflyEscape
+        var(--duration)
+        cubic-bezier(.2,.65,.25,1)
+        var(--delay)
+        forwards;
+
+      filter:
+        drop-shadow(
+          0 0 9px
+          rgba(255,154,198,.35)
+        );
+    }
+
+    .butterfly-wing {
+      position: absolute;
+
+      top: 0;
+
+      width: 50%;
+      height: 88%;
+
+      border-radius:
+        70% 35% 65% 25%;
+
+      background:
+        radial-gradient(
+          circle at 40% 30%,
+          rgba(255,255,255,.9) 0 7%,
+          transparent 8%
+        ),
+        linear-gradient(
+          145deg,
+          #ffe3ee 0%,
+          #f6a6c4 42%,
+          #df76aa 100%
+        );
+
+      box-shadow:
+        0 0 10px
+        rgba(255,155,198,.42);
+    }
+
+    .butterfly-wing.left {
+      left: 0;
+
+      transform-origin:
+        right center;
+
+      transform:
+        rotate(-22deg);
+    }
+
+    .butterfly-wing.right {
+      right: 0;
+
+      transform-origin:
+        left center;
+
+      transform:
+        scaleX(-1)
+        rotate(-22deg);
+    }
+
+    .butterfly-body {
+      position: absolute;
+
+      left: 50%;
+      top: 12%;
+
+      width: 8%;
+      height: 76%;
+
+      transform:
+        translateX(-50%);
+
+      border-radius: 999px;
+
+      background:
+        linear-gradient(
+          180deg,
+          #b45d88,
+          #874c73
+        );
+
+      box-shadow:
+        0 0 5px
+        rgba(255,203,223,.5);
+    }
+
+    @keyframes butterflyEscape {
+
+      0% {
+        opacity: 0;
+
+        transform:
+          translate(-50%, -50%)
+          scale(.12)
+          rotate(0deg);
+      }
+
+      12% {
+        opacity: 1;
+      }
+
+      35% {
+        opacity: 1;
+
+        transform:
+          translate(
+            calc(-50% + var(--mid-x)),
+            calc(-50% + var(--mid-y))
+          )
+          scale(.75)
+          rotate(
+            calc(var(--rotation) * .3)
+          );
+      }
+
+      70% {
+        opacity: .9;
+      }
+
+      100% {
+        opacity: 0;
+
+        transform:
+          translate(
+            calc(-50% + var(--dx)),
+            calc(-50% + var(--dy))
+          )
+          scale(.68)
+          rotate(var(--rotation));
+      }
+    }
+
+
+    /* ============================================================
+       FINALE CONTENT
+    ============================================================ */
+
+    .finale-content {
+      position: relative;
+
+      z-index: 40;
+
+      width: min(760px, 91vw);
+
+      text-align: center;
+
+      opacity: 0;
+
+      transform:
+        translateY(30px);
+
+      pointer-events: none;
+
+      transition:
+        opacity 1.4s ease,
+        transform 1.4s ease;
+    }
+
+    #finale.message-visible .finale-content {
+      opacity: 1;
+
+      transform:
+        translateY(0);
+
+      pointer-events: auto;
+    }
+
+    .final-title {
+      margin: 0;
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size:
+        clamp(63px, 15vw, 135px);
+
+      line-height: .78;
+
+      font-weight: 500;
+
+      color:
+        #fff3f5;
+
+      text-shadow:
+        0 15px 60px
+        rgba(0,0,0,.35),
+
+        0 0 45px
+        rgba(255,157,194,.16);
+    }
+
+    .final-message {
+      max-width: 630px;
+
+      margin:
+        31px auto 0;
+
+      color:
+        rgba(255,255,255,.68);
+
+      font-size:
+        clamp(13px, 3vw, 17px);
+
+      line-height: 1.75;
+    }
+
+
+    /* ============================================================
+       PERSONAL LINE
+    ============================================================ */
+
+    .final-personal {
+      margin:
+        25px auto 0;
+
+      font-family:
+        "Handlee",
+        cursive;
+
+      font-size:
+        clamp(16px, 4vw, 21px);
+
+      color:
+        rgba(255,220,229,.88);
+    }
+
+    .final-signature {
+      margin-top: 12px;
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size: 19px;
+
+      color:
+        rgba(255,255,255,.42);
+    }
+
+
+    /* ============================================================
+       LETTER
+    ============================================================ */
+
+    .letter-section {
+      width: min(650px, 90vw);
+
+      margin:
+        35px auto 0;
+
+      padding:
+        0 5px;
+
+      text-align: left;
+    }
+
+    .letter-label {
+      margin-bottom: 9px;
+
+      font-size: 9px;
+
+      letter-spacing: .22em;
+
+      text-transform: uppercase;
+
+      color:
+        rgba(255,255,255,.32);
+    }
+
+    .letter {
+      width: min(680px, 92vw);
+
+      height: 300px;
+      max-height: 300px;
+
+      margin: 20px auto 0;
+
+      padding:
+        22px 22px 26px;
+
+      box-sizing: border-box;
+
+      border-radius: 22px;
+
+      background:
+        rgba(255,255,255,.045);
+
+      border:
+        1px solid
+        rgba(255,255,255,.08);
+
+      backdrop-filter: blur(15px);
+
+      color:
+        rgba(255,255,255,.72);
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      font-size:
+        clamp(16px, 4vw, 20px);
+
+      line-height: 1.7;
+
+      overflow-y: auto;
+      overflow-x: hidden;
+
+      -webkit-overflow-scrolling: touch;
+
+      scrollbar-width: none;
+    }
+
+    .letter::-webkit-scrollbar {
+      display: none;
+    }
+
+    .letter-placeholder {
+      color:
+        rgba(255,255,255,.72);
+
+      font-family:
+        "Cormorant Garamond",
+        serif;
+
+      white-space: pre-line;
+    }
+
+
+    /* ============================================================
+       RESTART
+    ============================================================ */
+
+    .restart-btn {
+      margin-top: 25px;
+    }
+
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+
+    @media (max-width: 600px) {
+
+      #cameraBox {
+        width: 66px;
+        height: 50px;
+
+        top: 10px !important;
+        right: 10px !important;
+        bottom: auto !important;
+        left: auto !important;
+
+        border-radius: 14px;
+      }
+
+      #cameraStatus {
+        top: 67px !important;
+        right: 10px !important;
+        bottom: auto !important;
+        left: auto !important;
+
+        font-size: 7px;
+      }
+
+      .landing-heart {
+        width: 88px;
+        height: 88px;
+      }
+
+      .landing-heart span {
+        font-size: 36px;
+      }
+
+      .cake {
+        transform: scale(.83);
+        margin-top: -20px;
+        margin-bottom: -35px;
+      }
+
+      .cake:hover {
+        transform: scale(.83);
+      }
+
+      .cake-instruction {
+        margin-bottom: 0;
+      }
+
+      .moon {
+        width: 65px;
+        height: 65px;
+      }
+
+      .flower {
+        transform:
+          translateY(7px)
+          rotate(var(--rotation))
+          scale(.82);
+      }
+
+      .flower:hover {
+        transform:
+          translateY(5px)
+          rotate(var(--rotation))
+          scale(.9);
+      }
+
+      .memory-image-wrap {
+        padding:
+          55px 5px 135px;
+      }
+
+      .memory-bottom {
+        flex-direction: column;
+
+        align-items: stretch;
+      }
+
+      .next-memory {
+        align-self: flex-end;
+      }
+
+      .memory-text {
+        max-width: 90vw;
+      }
+
+      #heartReveal {
+        width: 270px;
+        height: 245px;
+      }
+
+      .final-title {
+        font-size:
+          clamp(58px, 16vw, 100px);
+      }
+
+      .final-message {
+        padding: 0 8px;
+      }
+
+      .letter-section {
+        margin-top: 26px;
+      }
+
+      .letter {
+        max-height: 25vh;
+        
+      }
+
+      .garden-top {
+        left: 6vw;
+        top: 5vh;
+      }
+
+      .garden-world::after {
+        height: 45%;
+      }
+    }
+
+
+    @media (max-height: 700px) {
+
+      .garden-title {
+        font-size: 39px;
+      }
+
+      .moon {
+        top: 5vh;
+      }
+
+      .garden-hint {
+        bottom: 3vh;
+      }
+
+      .garden-complete {
+        bottom: 8vh;
+      }
+
+      .letter {
+        max-height: 19vh;
+      }
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    /* ================================================================
+   FINALE — FINAL VISUAL DESIGN
+   Quiet midnight / romantic letter atmosphere
+================================================================ */
+
+
+/* ---------------------------------------------------------------
+   MAIN FINALE BACKGROUND
+---------------------------------------------------------------- */
+
+#finale {
+
+  position: relative;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  /*
+    No central radial glow.
+    The background stays dark and calm.
+  */
+
+  background:
+    linear-gradient(
+      180deg,
+      #0b0a10 0%,
+      #100c16 38%,
+      #130d18 68%,
+      #09080d 100%
+    ) !important;
+
+  isolation: isolate;
+
+  scrollbar-width: none;
+}
+
+
+#finale::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* ---------------------------------------------------------------
+   REMOVE ANY OLD GLOW / PULSE LAYERS
+---------------------------------------------------------------- */
+
+/*
+  Your old finale is almost certainly creating the
+  pulsing light through a pseudo-element or animated
+  background layer.
+
+  Completely disable those layers.
+*/
+
+#finale::before,
+#finale::after {
+
+  content: none !important;
+
+  display: none !important;
+
+  animation: none !important;
+
+  opacity: 0 !important;
+
+}
+
+
+/*
+  Also make absolutely sure the heart cannot leave
+  a blurred glow behind.
+*/
+
+#heartReveal {
+
+  filter: none;
+
+}
+
+
+#heartReveal:not(.show) {
+
+  opacity: 0 !important;
+
+  visibility: hidden !important;
+
+  filter: none !important;
+
+  box-shadow: none !important;
+
+}
+
+
+#heartReveal:not(.show)::before,
+#heartReveal:not(.show)::after {
+
+  content: none !important;
+
+  display: none !important;
+
+  animation: none !important;
+
+  box-shadow: none !important;
+
+  filter: none !important;
+
+}
+
+
+/* ---------------------------------------------------------------
+   SUBTLE EDGE ATMOSPHERE
+---------------------------------------------------------------- */
+
+/*
+  Instead of a bright light in the middle,
+  create extremely subtle depth around the edges.
+*/
+
+#finale .finale-content {
+
+  position: relative;
+
+  z-index: 10;
+
+}
+
+
+/*
+  Tiny decorative atmospheric lights are kept
+  far away from the reading area.
+*/
+
+#finale .finale-content::before {
+
+  content: "";
+
+  position: fixed;
+
+  top: 8%;
+  left: -15%;
+
+  width: 260px;
+  height: 260px;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(122, 82, 124, .055),
+      transparent 70%
+    );
+
+  pointer-events: none;
+
+  z-index: -1;
+
+}
+
+
+#finale .finale-content::after {
+
+  content: "";
+
+  position: fixed;
+
+  right: -15%;
+  bottom: 8%;
+
+  width: 300px;
+  height: 300px;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(94, 75, 120, .045),
+      transparent 70%
+    );
+
+  pointer-events: none;
+
+  z-index: -1;
+
+}
+
+
+/* ================================================================
+   TITLE
+================================================================ */
+
+#finale .final-title {
+
+  margin: 0;
+
+  color:
+    rgba(255, 243, 248, .96);
+
+  text-shadow:
+    0 0 24px
+    rgba(255, 205, 225, .08);
+
+}
+
+
+/* ================================================================
+   MESSAGE
+================================================================ */
+
+#finale .final-message {
+
+  color:
+    rgba(255,255,255,.66);
+
+}
+
+
+/* ================================================================
+   PERSONAL LINE
+================================================================ */
+
+#finale .final-personal {
+
+  color:
+    rgba(255,255,255,.52);
+
+}
+
+
+/* ================================================================
+   SIGNATURE
+================================================================ */
+
+#finale .final-signature {
+
+  color:
+    rgba(239, 194, 216, .62);
+
+}
+
+
+/* ================================================================
+   LETTER AREA
+================================================================ */
+
+#finale .letter-section {
+
+  position: relative;
+
+  z-index: 20;
+
+}
+
+
+/* ---------------------------------------------------------------
+   LETTER LABEL
+---------------------------------------------------------------- */
+
+#finale .letter-label {
+
+  color:
+    rgba(255,255,255,.38);
+
+}
+
+
+/* ---------------------------------------------------------------
+   LETTER BOX
+---------------------------------------------------------------- */
+
+#finale .letter {
+
+  /*
+    Slightly warmer than the background,
+    but still very dark.
+
+    This makes it feel like an actual
+    little private letter rather than
+    another glowing UI card.
+  */
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.055),
+      rgba(255,255,255,.018)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255,255,255,.085);
+
+  box-shadow:
+    0 20px 70px
+    rgba(0,0,0,.38),
+
+    inset 0 1px 0
+    rgba(255,255,255,.035);
+
+  backdrop-filter:
+    blur(18px);
+
+  -webkit-backdrop-filter:
+    blur(18px);
+
+}
+
+
+/* ---------------------------------------------------------------
+   LETTER TEXT
+---------------------------------------------------------------- */
+
+#finale .letter-placeholder {
+
+  color:
+    rgba(255,255,255,.74);
+
+}
+
+
+/* ================================================================
+   RESTART BUTTON
+================================================================ */
+
+#finale .restart-btn {
+
+  border-color:
+    rgba(255,255,255,.10);
+
+  background:
+    rgba(255,255,255,.025);
+
+  color:
+    rgba(255,255,255,.55);
+
+  box-shadow:
+    none;
+
+}
+
+
+#finale .restart-btn:hover {
+
+  background:
+    rgba(255,255,255,.055);
+
+  border-color:
+    rgba(255,255,255,.16);
+
+}
+
+
+/* ================================================================
+   MOBILE
+================================================================ */
+
+@media (max-width: 600px) {
+
+  #finale {
+
+    background:
+      linear-gradient(
+        180deg,
+        #0b0a10 0%,
+        #100c16 45%,
+        #0a090e 100%
+      ) !important;
+
+  }
+
+}
+
+   
+
+  </style>
+</head>
+
+
+<body>
+
+<div id="app">
+
+  <div class="background-glow"></div>
+
+  <div id="backgroundHearts"></div>
+
+  <div id="petalField"></div>
+
+  <audio id="backgroundMusic" loop>
+    <source src="music/background.mp3" type="audio/mpeg">
+</audio>
+
+
+  <!-- ============================================================
+       CAMERA
+  ============================================================ -->
+
+  <div id="cameraBox">
+
+    <video
+      id="cameraVideo"
+      autoplay
+      muted
+      playsinline
+    ></video>
+
+  </div>
+
+  <div id="cameraStatus">
+    starting camera...
+  </div>
+
+
+  <!-- ============================================================
+       LANDING
+  ============================================================ -->
+
+  <section
+    id="landing"
+    class="scene active"
+  >
+
+    <div class="landing-content">
+
+      <div class="landing-heart">
+        <span>♡</span>
+      </div>
+
+      <div class="eyebrow">
+        something little i made for you
+      </div>
+
+      <h1 class="landing-title">
+        For You.
+      </h1>
+
+      <p class="landing-subtitle">
+        There's a tiny journey waiting for you.
+        You don't need to know what you're doing.
+        Just wave at me. ♡
+      </p>
+
+      <button
+        id="beginBtn"
+        class="primary-btn"
+      >
+        Wave to begin
+      </button>
+
+      <div class="gesture-hint">
+        camera + microphone enabled for the experience
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       CAKE
+  ============================================================ -->
+
+  <section
+    id="cake"
+    class="scene"
+  >
+
+    <div class="cake-wrapper">
+
+      <div class="eyebrow">
+        before we begin...
+      </div>
+
+      <h2 class="cake-title">
+        Make a wish.
+      </h2>
+
+      <div
+        id="cakeInstruction"
+        class="cake-instruction"
+      >
+        Blow toward the microphone to put out the candle.
+      </div>
+
+
+      <div
+        id="cakeStage"
+        class="cake"
+      >
+
+        <div class="cake-plate"></div>
+
+        <div class="cake-bottom"></div>
+
+        <div class="cake-middle"></div>
+
+        <div class="cake-top-layer"></div>
+
+        <div class="cake-frosting"></div>
+
+        <div class="drips">
+
+          <span class="drip"></span>
+          <span class="drip"></span>
+          <span class="drip"></span>
+          <span class="drip"></span>
+          <span class="drip"></span>
+
+        </div>
+
+
+        <span class="cake-decoration dec-1"></span>
+        <span class="cake-decoration dec-2"></span>
+        <span class="cake-decoration dec-3"></span>
+        <span class="cake-decoration dec-4"></span>
+        <span class="cake-decoration dec-5"></span>
+        <span class="cake-decoration dec-6"></span>
+
+
+        <span class="berry one"></span>
+        <span class="berry two"></span>
+        <span class="berry three"></span>
+
+
+        <div class="candle">
+
+          <div class="wick"></div>
+
+          <div class="flame"></div>
+
+        </div>
+
+      </div>
+
+
+      <div class="blow-meter">
+
+        <div id="blowMeterFill"></div>
+
+      </div>
+
+
+      <button
+        id="blowBtn"
+        class="secondary-btn"
+      >
+        tap to blow ♡
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       GARDEN
+  ============================================================ -->
+
+  <section
+    id="garden"
+    class="scene"
+  >
+
+    <div class="garden-world">
+
+      <div
+        id="moon"
+        class="moon"
+        title="..."
+      >
+
+        <span class="moon-crater"></span>
+        <span class="moon-crater"></span>
+        <span class="moon-crater"></span>
+
+      </div>
+
+
+      <div id="secretMessage">
+        I knew you'd find this. ♡
+      </div>
+
+
+      <div id="fireflyField"></div>
+
+
+      <div class="hill one"></div>
+      <div class="hill two"></div>
+
+
+      <div id="flowerField"></div>
+
+
+      <div class="garden-top">
+
+        <div class="eyebrow">
+          little pieces of us
+        </div>
+
+        <h2 class="garden-title">
+          Our garden.
+        </h2>
+
+        <div
+          id="flowerCount"
+          class="garden-progress"
+        >
+          ♡ 00 of 15 little memories
+        </div>
+
+      </div>
+
+
+      <div
+        id="gardenComplete"
+        class="garden-complete"
+      >
+
+        <div class="garden-complete-title">
+          You found them all.
+        </div>
+
+        <div class="garden-complete-subtitle">
+      
+        </div>
+
+      </div>
+
+
+      <div
+        id="flowerHint"
+        class="garden-hint"
+      >
+        Tap a flower to discover a little memory.
+      </div>
+
+
+      <div
+        id="heartReady"
+        class="heart-ready"
+      >
+        make a heart with your hands ♡
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       MEMORY
+  ============================================================ -->
+
+  <div id="memoryModal">
+
+    <div class="memory-screen">
+
+
+      <div class="memory-top">
+
+        <div
+          id="memoryNumber"
+          class="memory-number"
+        >
+          01 / 15
+        </div>
+
+        <button
+          id="memoryClose"
+          class="memory-close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="memory-image-wrap">
+
+        <img
+          id="memoryImage"
+          alt="Our memory"
+        >
+
+        <div
+          id="memoryPlaceholder"
+          class="memory-placeholder"
+        >
+          Your comic page will appear here ♡
+        </div>
+
+      </div>
+
+
+      <div class="memory-bottom">
+
+        <div class="memory-copy">
+
+          <h2
+            id="memoryTitle"
+            class="memory-title"
+          >
+            How it started
+          </h2>
+
+          <p
+            id="memoryText"
+            class="memory-text"
+          >
+            One little moment.
+          </p>
+
+        </div>
+
+
+        <button
+          id="nextMemory"
+          class="next-memory"
+        >
+          next memory →
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div id="memoryCollectedToast">
+    another little piece of us ♡
+  </div>
+
+
+  <!-- ============================================================
+       FINALE
+  ============================================================ -->
+
+  <section
+    id="finale"
+    class="scene"
+  >
+
+    <div id="heartMist"></div>
+
+    <div id="heartTrail"></div>
+
+    <div id="butterflies"></div>
+
+
+    <div id="heartReveal">
+
+      <div class="glowing-heart">
+        <div id="heartReveal">
+
+  <div class="heart-glow"></div>
+
+  <svg
+    id="finalHeartSvg"
+    viewBox="0 0 100 92"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+
+    <defs>
+
+      <radialGradient
+        id="realHeartGradient"
+        cx="38%"
+        cy="25%"
+        r="82%"
+      >
+        <stop
+          offset="0%"
+          stop-color="#fff8fa"
+        />
+
+        <stop
+          offset="12%"
+          stop-color="#ffe0ea"
+        />
+
+        <stop
+          offset="32%"
+          stop-color="#fbb0c9"
+        />
+
+        <stop
+          offset="56%"
+          stop-color="#ed7ba7"
+        />
+
+        <stop
+          offset="78%"
+          stop-color="#d9588c"
+        />
+
+        <stop
+          offset="100%"
+          stop-color="#c74378"
+        />
+      </radialGradient>
+
+    </defs>
+
+
+    <!-- ONE SINGLE HEART SILHOUETTE -->
+
+    <path
+      id="finalHeartPath"
+      d="
+        M 50 88
+
+        C 45 83,
+          8 58,
+          6 33
+
+        C 4 17,
+          14 6,
+          28 5
+
+        C 38 4,
+          46 9,
+          50 19
+
+        C 54 9,
+          62 4,
+          72 5
+
+        C 86 6,
+          96 17,
+          94 33
+
+        C 92 58,
+          55 83,
+          50 88
+
+        Z
+      "
+    />
+
+  </svg>
+
+
+  <div class="heart-inner-light"></div>
+
+</div>
+      </div>
+
+      <div class="heart-inner-light"></div>
+
+    </div>
+
+
+    <div class="finale-content">
+
+      <h1 class="final-title">
+        I love youuuu.
+      </h1>
+
+
+      <p
+        id="finaleMessage"
+        class="final-message"
+      ></p>
+
+
+      <div
+        id="finalePersonal"
+        class="final-personal"
+      ></div>
+
+
+      <div
+        id="finaleSignature"
+        class="final-signature"
+      ></div>
+
+
+      <div class="letter-section">
+
+        <div class="letter-label">
+          a little letter for you
+        </div>
+
+        <div class="letter">
+
+          <div
+            id="letterContent"
+            class="letter-placeholder"
+          >
+            My love, Happy 26th birthday. ❤️
+
+            Three birthdays with you. Somehow that sounds like such a small number, and yet when I think about everything that has happened between the first one and this one, it feels like we've lived through so many little worlds together.
+
+            Mujhe nai pata mai apko kaise samjhau that how special it is for me to celebrate your birthday. Not just because it's your day, but because I get to be here beside you for another year of your life apki minime ban kar. I get to see the person you're becoming, watch you grow, love you, laugh with you, and collect all these tiny memories that have slowly become some of the favourite parts of my life.
+
+            And this birthday feels a little different.
+
+            The idea ki next year, I might look at you on your birthday and know that we're one step closer to the life we've talked about. And yes, it makes me ridiculously happy ki hum sath mei itni khoobsurat life bana rahe hain. Hamari life ♡
+
+            But before we get there, I want you to know something very important.
+
+            I am really blessed ke mujhe tum mile.
+
+            For the big things, obviously. But even more for the tiny things. The conversations that didn't seem important. Tumhara chhoti chhoti baaton ka khayal rakhna. The random drama moments. The times you've made me laugh when I didn't feel like laughing. The comfort of knowing I can tell you something and you'll listen. The feeling of having someone who has slowly become such an important part of my everyday life.
+
+            Apka lap meri favourite jagah bhi ban gai hai. Tum na bohooottt special aur precious precious ho mere liye. Someone I trust with all my heart.
+
+            Someone who makes me happy in ways I sometimes don't even know how to put into words.
+
+            Someone I choose.
+
+            And someone I would choose again and again every day, every hour, every minute, every second and for the rest of my life.
+            
+            Aur agar reason jaanna hai to bas isliye kyuki mera big baby sabse best hai. I made this little garden for you because I wanted you to have something you could come back to. Fifteen little memories, a garden, a few silly surprises, and a whole lot of love hidden inside them.
+
+            Every flower is a memory.
+
+            Every memory is a little piece of our story that I will treasure for life.
+
+            And underneath all the animations and everything is just one very simple message:
+
+            I LOVE YOU, BOHOOOTTTT SAARA WAALAAA.
+
+            I love the life we've already started creating together, and I'm even more excited about the life that's waiting for us.
+
+            Happy birthday, my love.
+
+            And always remember that there is someone (apki chhoti si princess) in this world who is ridiculously proud of you and loves you more than she can properly explain.
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <button
+        id="restartBtn"
+        class="secondary-btn restart-btn"
+      >
+        experience it again
+      </button>
+
+    </div>
+
+  </section>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+
+<script>
+
+  /* ================================================================
+     CONFIG
+  ================================================================ */
+
+  const CONFIG = {
+
+    storageKey:
+      "forYouLittleStory_v5",
+
+    finalMessage:
+      "HAPPY BIRTHDAYYYY",
+
+    personalLine:
+      "A letter for my precious precious big baby❤️",
+
+    signature:
+      "— always yours ♡",
+
+    letter:
+
+            `My love, Happy 26th birthday. ❤️
+
+            Pata hai pata hai, is baar hamari sath mei 3rd birthday hai. Somehow that sounds like a small number, and yet when I think about everything that has happened between the first one and this one, it feels like we've lived through so many little worlds together.
+
+            Mujhe nai pata mai apko kaise samjhau that how special it is for me to celebrate your birthday. Not just because it's your day, but because I get to be here beside you for another year of your life apki minime ban kar. I get to see the person you're becoming, watch you grow, love you, laugh with you, and collect all these tiny memories that have slowly become some of the favourite parts of my life.
+
+            And this birthday feels a little different.
+
+            The idea ki next year, I might look at you on your birthday and know that we're one step closer to the life we've talked about. And yes, it makes me very happy happy ki hum sath mei itni khoobsurat life bana rahe hain. Hamari life ♡
+
+            But before we get there, I want you to know something very important.
+
+            I am really blessed ke mujhe tum mile.
+
+            For the big things, obviously. But even more for the tiny things. The flowers. The "Mai tumhara khayal rakhunga, mai hu tumhare liye" kehna. Tumhara chhoti chhoti baaton ka khayal rakhna. Mere random drama moments aur nakhre uthana. Mere chhote se dil ko itnaaa sambhal ke rakhna. The comfort of knowing I can tell you any random thing and you'll listen. The feeling of having someone who has slowly become such an important part of my everyday life.
+
+            Apki lap meri favourite jagah bhi ban gai hai. Tum na bohooottt special aur precious precious ho mere liye. Someone I trust with all my heart.
+
+            Someone who makes me happy in ways I sometimes don't even know how to put into words.
+
+            Tum mere ho
+
+            And I would choose you again and again every day, every hour, every minute, every second and for the rest of my life.
+            
+            Aur agar reason jaanna hai to bas isliye kyuki mera big baby sabse acha hai aur mai usko bohot chahti hu. Fifteen little memories, a garden, a few silly surprises, and a whole lot of love hidden inside them.
+
+            Every flower is a memory.
+
+            Every memory is a little piece of our story that I replay often in my mind, smile and think, I am so blessed to have him in my life.
+
+            And underneath all the animations and everything is just one very simple message:
+
+            I LOVE YOU, BOHOOOTTTT SAARA WAALAAA.
+
+            I love the life we've already started creating together, and I'm even more excited about the life that's waiting for us.
+
+            Happy birthday, my love.
+
+            And always remember that there is someone (apki chhoti si princess) in this world who is extremely proud of you and loves you more than she can properly explain.
+            
+            I love youuuu ❤️`,
+
+    memories: [
+
+      {
+        title: "How it started",
+        image: "comics/01.png",
+        text:
+          "The first little piece of our story."
+      },
+
+      {
+        title: "When I realized...",
+        image: "comics/02.png",
+        text:
+          "Somewhere along the way, you became someone very special to me."
+      },
+
+      {
+        title: "THE CONFESSIONNNNN",
+        image: "comics/03.png",
+        text:
+          "YES, I Love Youuu!!!"
+      },
+
+      {
+        title: "One of my favorites",
+        image: "comics/04.png",
+        text:
+          "A memory that still makes me blush whenever I think about it."
+      },
+
+      {
+        title: "The little things",
+        image: "comics/05.png",
+        text:
+          "It was never only the big moments."
+      },
+
+      {
+        title: "The sneaky kiss",
+        image: "comics/07.png",
+        text:
+          "If given a second chance, i would still steal that kiss"
+      },
+
+      {
+        title: "You + me",
+        image: "comics/06.png",
+        text:
+          "Somehow, being with you makes ordinary things feel special."
+      },
+
+      {
+        title: "A memory I keep",
+        image: "comics/08.png",
+        text:
+          "Another tiny chapter of us."
+      },
+
+      {
+        title: "Our First Kiss",
+        image: "comics/09.png",
+        text:
+          "Blush Blush Blush"
+      },
+
+      {
+        title: "Another little moment",
+        image: "comics/10.png",
+        text:
+          "The kind of memory that quietly stays."
+      },
+
+      {
+        title: "My Cute Cute Birthday Baby",
+        image: "comics/11.png",
+        text:
+          "Always excited to celebrate every little thing about you "
+      },
+
+      {
+        title: "I Love You",
+        image: "comics/12.png",
+        text:
+          "And still very much obsessed with you"
+      },
+
+      {
+        title: "My Happy Place",
+        image: "comics/13.png",
+        text:
+          "It's the warmth I feel whenever I'm with you"
+      },
+
+      {
+        title: "One More Dream Achieved",
+        image: "comics/14.jpeg",
+        text:
+          "I hope you know how proud I am of you"
+      },
+
+      {
+        title: "And I'd choose you again",
+        image: "comics/15.png",
+        text:
+          "Every version. Every chapter. Every time. You."
+      }
+
+    ]
+
+  };
+
+
+  /* ================================================================
+     STATE
+  ================================================================ */
+
+  const state = {
+
+    scene: "landing",
+
+    cameraStarted: false,
+
+    handTrackingReady: false,
+
+    waveScore: 0,
+
+    waveCooldown: false,
+
+    blowScore: 0,
+
+    blown: false,
+
+    collected: new Set(),
+
+    currentMemory: -1,
+
+    secretTaps: 0,
+
+    secretTimer: null,
+
+    heartScore: 0,
+
+    heartCooldown: false,
+
+    finaleStarted: false
+
+  };
+
+
+  /* ================================================================
+     DOM
+  ================================================================ */
+
+  const $ = id =>
+    document.getElementById(id);
+
+  const landing =
+    $("landing");
+
+  const cake =
+    $("cake");
+
+  const garden =
+    $("garden");
+
+  const finale =
+    $("finale");
+
+  const cameraVideo =
+    $("cameraVideo");
+
+  const cameraStatus =
+    $("cameraStatus");
+
+  const cakeStage =
+    $("cakeStage");
+
+  const cakeInstruction =
+    $("cakeInstruction");
+
+  const blowMeterFill =
+    $("blowMeterFill");
+
+  const flowerField =
+    $("flowerField");
+
+  const flowerCount =
+    $("flowerCount");
+
+  const flowerHint =
+    $("flowerHint");
+
+  const memoryModal =
+    $("memoryModal");
+
+  const memoryImage =
+    $("memoryImage");
+
+  const memoryPlaceholder =
+    $("memoryPlaceholder");
+
+  const memoryNumber =
+    $("memoryNumber");
+
+  const memoryTitle =
+    $("memoryTitle");
+
+  const memoryText =
+    $("memoryText");
+
+  const memoryClose =
+    $("memoryClose");
+
+  const nextMemory =
+    $("nextMemory");
+
+  const memoryToast =
+    $("memoryCollectedToast");
+
+  const fireflyField =
+    $("fireflyField");
+
+  const gardenComplete =
+    $("gardenComplete");
+
+  const heartReady =
+    $("heartReady");
+
+  const backgroundHearts =
+    $("backgroundHearts");
+
+  const secretMessage =
+    $("secretMessage");
+
+  const moon =
+    $("moon");
+
+  const heartReveal =
+    $("heartReveal");
+
+  const heartTrail =
+    $("heartTrail");
+
+  const butterflies =
+    $("butterflies");
+
+
+  /* ================================================================
+     PERSISTENCE
+  ================================================================ */
+
+  function saveProgress() {
+
+    try {
+
+      localStorage.setItem(
+        CONFIG.storageKey,
+        JSON.stringify({
+          scene: state.scene,
+          blown: state.blown,
+          collected: [...state.collected],
+          finaleStarted: state.finaleStarted
+        })
+      );
+
+    } catch (error) {
+
+      console.warn(
+        "Could not save progress:",
+        error
+      );
+
+    }
+
+  }
+
+
+  function loadProgress() {
+
+    try {
+
+      const raw =
+        localStorage.getItem(
+          CONFIG.storageKey
+        );
+
+      if (!raw) {
+        return;
+      }
+
+      const saved =
+        JSON.parse(raw);
+
+      state.blown =
+        saved.blown === true;
+
+      state.finaleStarted =
+        saved.finaleStarted === true;
+
+      const validCollected =
+        Array.isArray(saved.collected)
+          ? saved.collected
+          : [];
+
+      state.collected =
+        new Set(
+          validCollected
+            .map(Number)
+            .filter(
+              index =>
+                Number.isInteger(index) &&
+                index >= 0 &&
+                index < CONFIG.memories.length
+            )
+        );
+
+      if (
+        state.collected.size ===
+        CONFIG.memories.length
+      ) {
+
+        state.blown =
+          true;
+
+      }
+
+    } catch (error) {
+
+      console.warn(
+        "Saved progress was invalid:",
+        error
+      );
+
+    }
+
+  }
+
+
+  /* ================================================================
+     SCENE SWITCH
+  ================================================================ */
+
+  function showScene(name) {
+
+    const scenes = {
+      landing,
+      cake,
+      garden,
+      finale
+    };
+
+    Object.values(scenes)
+      .forEach(scene => {
+        scene.classList.remove("active");
+      });
+
+    if (scenes[name]) {
+
+      scenes[name]
+        .classList.add("active");
+
+      state.scene =
+        name;
+
+      saveProgress();
+
+    }
+
+  }
+
+
+  /* ================================================================
+     RESTORE EXPERIENCE
+  ================================================================ */
+
+  function restoreExperience() {
+
+    /*
+      The important part:
+
+      If he already reached the garden,
+      reopening the website returns him there
+      instead of forcing him through the beginning.
+    */
+
+    if (
+      state.finaleStarted &&
+      state.collected.size === CONFIG.memories.length
+    ) {
+
+      showScene("finale");
+
+      finale.classList.add(
+        "message-visible"
+      );
+
+      return;
+
+    }
+
+    if (state.blown) {
+
+      showScene("garden");
+
+      updateFlowerCount();
+      updateGardenAtmosphere();
+
+      return;
+
+    }
+
+    showScene("landing");
+
+  }
+
+
+  /* ================================================================
+     BACKGROUND HEARTS
+  ================================================================ */
+
+  function buildBackgroundHearts() {
+
+    backgroundHearts.innerHTML = "";
+
+    const colors = [
+
+      "rgba(244,164,187,1)",
+      "rgba(228,183,218,1)",
+      "rgba(245,203,168,1)",
+      "rgba(211,190,226,1)",
+      "rgba(255,218,225,1)"
+
+    ];
+
+    for (
+      let i = 0;
+      i < 48;
+      i++
+    ) {
+
+      const heart =
+        document.createElement("span");
+
+      heart.className =
+        "background-heart";
+
+      heart.textContent =
+        Math.random() > .82
+          ? "♥"
+          : "♡";
+
+      heart.style.setProperty(
+        "--x",
+        `${Math.random() * 100}%`
+      );
+
+      heart.style.setProperty(
+        "--heart-size",
+        `${Math.random() * 18 + 8}px`
+      );
+
+      heart.style.setProperty(
+        "--heart-opacity",
+        `${Math.random() * .21 + .06}`
+      );
+
+      heart.style.setProperty(
+        "--heart-blur",
+        `${Math.random() * 2.5}px`
+      );
+
+      heart.style.setProperty(
+        "--heart-duration",
+        `${Math.random() * 16 + 18}s`
+      );
+
+      heart.style.setProperty(
+        "--heart-delay",
+        `${Math.random() * -35}s`
+      );
+
+      heart.style.setProperty(
+        "--heart-drift",
+        `${(Math.random() - .5) * 180}px`
+      );
+
+      heart.style.setProperty(
+        "--heart-color",
+        colors[
+          Math.floor(
+            Math.random() * colors.length
+          )
+        ]
+      );
+
+      backgroundHearts
+        .appendChild(heart);
+
+    }
+
+  }
+
+
+  /* ================================================================
+     FIREFLIES
+  ================================================================ */
+
+  function buildFireflies() {
+
+    fireflyField.innerHTML = "";
+
+    for (
+      let i = 0;
+      i < 34;
+      i++
+    ) {
+
+      const fly =
+        document.createElement("span");
+
+      fly.className =
+        "firefly";
+
+      fly.style.setProperty(
+        "--size",
+        `${Math.random() * 4 + 2}px`
+      );
+
+      fly.style.setProperty(
+        "--x",
+        `${Math.random() * 100}%`
+      );
+
+      fly.style.setProperty(
+        "--y",
+        `${Math.random() * 78 + 10}%`
+      );
+
+      fly.style.setProperty(
+        "--dx",
+        `${(Math.random() - .5) * 90}px`
+      );
+
+      fly.style.setProperty(
+        "--dy",
+        `${(Math.random() - .5) * 90}px`
+      );
+
+      fly.style.setProperty(
+        "--duration",
+        `${Math.random() * 4 + 3}s`
+      );
+
+      fly.style.setProperty(
+        "--delay",
+        `${Math.random() * -5}s`
+      );
+
+      fireflyField
+        .appendChild(fly);
+
+    }
+
+  }
+
+
+  /* ================================================================
+     FLOWERS
+     ================================================================ */
+
+  const flowerColors = [
+
+    ["#efa5b5", "#f7cbd3"],
+    ["#e9b18f", "#f7d2bd"],
+    ["#bda9df", "#ded4f1"],
+    ["#e79aa8", "#f4c1cb"],
+    ["#e0bd73", "#f2dca7"],
+    ["#a9c5ae", "#d7e5d9"],
+    ["#d8a6c6", "#efd2e2"],
+    ["#f0ad9a", "#f6c9bd"],
+    ["#aeb8df", "#d9ddf0"],
+    ["#e8c28a", "#f4dfb7"],
+    ["#d99ab0", "#efc3cf"],
+    ["#b8cda9", "#dce8d5"],
+    ["#c7a6d9", "#e0d0ec"],
+    ["#e4a98c", "#f3d0bf"],
+    ["#e9b4c0", "#f6d5dc"]
+
+  ];
+
+
+  /*
+    IMPORTANT CHANGE:
+
+    The first eight flowers form the front garden.
+    The remaining seven sit slightly farther back.
+
+    None are allowed to float halfway up the sky anymore.
+  */
+
+  const flowerPositions = [
+
+    {
+      x: 5,
+      bottom: 8,
+      size: 95,
+      rotation: -8
+    },
+
+    {
+      x: 15,
+      bottom: 14,
+      size: 100,
+      rotation: -5
+    },
+
+    {
+      x: 25,
+      bottom: 9,
+      size: 92,
+      rotation: 6
+    },
+
+    {
+      x: 35,
+      bottom: 16,
+      size: 105,
+      rotation: -4
+    },
+
+    {
+      x: 45,
+      bottom: 10,
+      size: 94,
+      rotation: 7
+    },
+
+    {
+      x: 55,
+      bottom: 17,
+      size: 102,
+      rotation: 5
+    },
+
+    {
+      x: 65,
+      bottom: 11,
+      size: 96,
+      rotation: -6
+    },
+
+    {
+      x: 75,
+      bottom: 18,
+      size: 104,
+      rotation: 4
+    },
+
+    {
+      x: 85,
+      bottom: 12,
+      size: 95,
+      rotation: 8
+    },
+
+    {
+      x: 93,
+      bottom: 19,
+      size: 100,
+      rotation: -5
+    },
+
+    {
+      x: 10,
+      bottom: 24,
+      size: 88,
+      rotation: 6
+    },
+
+    {
+      x: 30,
+      bottom: 26,
+      size: 90,
+      rotation: -5
+    },
+
+    {
+      x: 50,
+      bottom: 22,
+      size: 87,
+      rotation: 7
+    },
+
+    {
+      x: 70,
+      bottom: 27,
+      size: 91,
+      rotation: -4
+    },
+
+    {
+      x: 90,
+      bottom: 25,
+      size: 89,
+      rotation: 5
+    }
+
+  ];
+
+
+  function createFlower(index) {
+
+    const flower =
+      document.createElement("div");
+
+    flower.className =
+      "flower";
+
+    flower.dataset.index =
+      index;
+
+    const position =
+      flowerPositions[index];
+
+    const colors =
+      flowerColors[index];
+
+    flower.style.setProperty(
+      "--x",
+      `${position.x}%`
+    );
+
+    flower.style.setProperty(
+      "--bottom",
+      `${position.bottom}%`
+    );
+
+    flower.style.setProperty(
+      "--size",
+      `${position.size}px`
+    );
+
+    flower.style.setProperty(
+      "--rotation",
+      `${position.rotation}deg`
+    );
+
+    flower.style.setProperty(
+      "--petal-main",
+      colors[0]
+    );
+
+    flower.innerHTML = `
+
+      <div class="flower-number">
+        ${String(index + 1).padStart(2, "0")}
+      </div>
+
+      <div class="flower-head">
+
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+
+        <div class="flower-center"></div>
+
+      </div>
+
+      <div class="stem"></div>
+
+      <div class="leaf left"></div>
+
+      <div class="leaf right"></div>
+
+    `;
+
+
+    /*
+      TAP ONLY.
+
+      No pinch.
+      No coordinate detection.
+    */
+
+    flower.addEventListener(
+      "click",
+      () => pickFlower(index)
+    );
+
+
+    flower.addEventListener(
+      "touchend",
+      event => {
+
+        event.preventDefault();
+
+        pickFlower(index);
+
+      },
+      {
+        passive: false
+      }
+    );
+
+
+    flowerField.appendChild(
+      flower
+    );
+
+  }
+
+
+  function buildGarden() {
+
+    flowerField.innerHTML = "";
+
+    CONFIG.memories.forEach(
+      (_, index) => {
+
+        createFlower(index);
+
+      }
+    );
+
+    restoreCollectedFlowers();
+
+    updateFlowerCount();
+
+  }
+
+
+  function restoreCollectedFlowers() {
+
+    state.collected.forEach(
+      index => {
+
+        const flower =
+          flowerField.querySelector(
+            `.flower[data-index="${index}"]`
+          );
+
+        if (!flower) {
+          return;
+        }
+
+        flower.classList.add(
+          "collected"
+        );
+
+        flower.style.animation =
+          "none";
+
+        flower.style.opacity =
+          "0";
+
+        flower.style.pointerEvents =
+          "none";
+
+      }
+    );
+
+  }
+
+
+  /* ================================================================
+     PICK FLOWER
+  ================================================================ */
+
+  function pickFlower(index) {
+
+    if (
+      state.scene !== "garden"
+    ) {
+      return;
+    }
+
+    if (
+      state.collected.has(index)
+    ) {
+      return;
+    }
+
+    state.collected.add(index);
+
+    saveProgress();
+
+    const flower =
+      flowerField.querySelector(
+        `.flower[data-index="${index}"]`
+      );
+
+    if (!flower) {
+
+      console.warn(
+        "Flower not found:",
+        index
+      );
+
+      return;
+
+    }
+
+
+    const rect =
+      flower.getBoundingClientRect();
+
+
+    createPetalBurst(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+      index
+    );
+
+
+    flower.classList.add(
+      "collected"
+    );
+
+
+    showCollectedToast();
+
+    updateFlowerCount();
+
+    updateGardenAtmosphere();
+
+
+    setTimeout(
+      () => {
+
+        openMemory(index);
+
+      },
+      420
+    );
+
+  }
+
+
+  /* ================================================================
+     PETAL BURST
+  ================================================================ */
+
+  function createPetalBurst(
+    x,
+    y,
+    index
+  ) {
+
+    const colors =
+      flowerColors[index];
+
+    for (
+      let i = 0;
+      i < 18;
+      i++
+    ) {
+
+      const petal =
+        document.createElement("span");
+
+      petal.className =
+        "flying-petal";
+
+      petal.style.setProperty(
+        "--start-x",
+        `${x}px`
+      );
+
+      petal.style.setProperty(
+        "--start-y",
+        `${y}px`
+      );
+
+      petal.style.setProperty(
+        "--dx",
+        `${(Math.random() - .5) * 260}px`
+      );
+
+      petal.style.setProperty(
+        "--dy",
+        `${(Math.random() - .5) * 220 - 60}px`
+      );
+
+      petal.style.setProperty(
+        "--rotation",
+        `${Math.random() * 600 - 300}deg`
+      );
+
+      petal.style.setProperty(
+        "--petal-color",
+        Math.random() > .5
+          ? colors[0]
+          : colors[1]
+      );
+
+      petal.style.animationDelay =
+        `${Math.random() * 100}ms`;
+
+      $("petalField")
+        .appendChild(petal);
+
+      setTimeout(
+        () => petal.remove(),
+        1100
+      );
+
+    }
+
+  }
+
+
+  /* ================================================================
+     MEMORY TOAST
+  ================================================================ */
+
+  function showCollectedToast() {
+
+    memoryToast.classList.remove(
+      "show"
+    );
+
+    void memoryToast.offsetWidth;
+
+    memoryToast.classList.add(
+      "show"
+    );
+
+    setTimeout(
+      () => {
+
+        memoryToast.classList.remove(
+          "show"
+        );
+
+      },
+      950
+    );
+
+  }
+
+
+  /* ================================================================
+     OPEN MEMORY
+  ================================================================ */
+
+  function openMemory(index) {
+
+    const memory =
+      CONFIG.memories[index];
+
+    if (!memory) {
+      return;
+    }
+
+    state.currentMemory =
+      index;
+
+
+    memoryNumber.textContent =
+      `${String(index + 1).padStart(2, "0")} / 15`;
+
+
+    memoryTitle.textContent =
+      memory.title;
+
+
+    memoryText.textContent =
+      memory.text;
+
+
+    memoryImage.onload =
+      () => {
+
+        memoryModal.classList.add(
+          "has-image"
+        );
+
+      };
+
+
+    memoryImage.onerror =
+      () => {
+
+        memoryModal.classList.remove(
+          "has-image"
+        );
+
+        memoryImage.style.display =
+          "none";
+
+        memoryPlaceholder.style.display =
+          "flex";
+
+        memoryPlaceholder.textContent =
+          `Comic page ${String(index + 1).padStart(2, "0")} goes here ♡`;
+
+      };
+
+
+    memoryImage.style.display =
+      "block";
+
+    memoryPlaceholder.style.display =
+      "none";
+
+    memoryModal.classList.remove(
+      "has-image"
+    );
+
+
+    if (memory.image) {
+
+      memoryImage.src =
+        memory.image;
+
+    } else {
+
+      memoryImage.style.display =
+        "none";
+
+      memoryPlaceholder.style.display =
+        "flex";
+
+    }
+
+
+    if (
+      index ===
+      CONFIG.memories.length - 1
+    ) {
+
+      nextMemory.textContent =
+        "back to the garden ♡";
+
+    } else {
+
+      nextMemory.textContent =
+        "next memory →";
+
+    }
+
+
+    memoryModal.classList.add(
+      "open"
+    );
+
+  }
+
+
+  /* ================================================================
+     CLOSE MEMORY
+  ================================================================ */
+
+  function closeMemory() {
+
+    memoryModal.classList.remove(
+      "open"
+    );
+
+    setTimeout(
+      () => {
+
+        if (
+          state.collected.size ===
+          CONFIG.memories.length
+        ) {
+
+          gardenComplete.classList.add(
+            "show"
+          );
+
+          heartReady.classList.add(
+            "show"
+          );
+
+          flowerHint.textContent =
+            "You found them all ♡";
+
+        }
+
+      },
+      450
+    );
+
+  }
+
+
+  /* ================================================================
+     NEXT MEMORY
+  ================================================================ */
+
+  function goNextMemory() {
+
+    const next =
+      state.currentMemory + 1;
+
+
+    if (
+      next <
+      CONFIG.memories.length
+    ) {
+
+      if (
+        state.collected.has(next)
+      ) {
+
+        openMemory(next);
+
+      } else {
+
+        closeMemory();
+
+        setTimeout(
+          () => {
+
+            flowerHint.textContent =
+              `Find memory ${String(next + 1).padStart(2, "0")} ♡`;
+
+          },
+          500
+        );
+
+      }
+
+      return;
+
+    }
+
+
+    closeMemory();
+
+  }
+
+
+  /* ================================================================
+     COUNT
+  ================================================================ */
+
+  function updateFlowerCount() {
+
+    const count =
+      state.collected.size;
+
+    flowerCount.textContent =
+      `♡ ${String(count).padStart(2, "0")} of 15 little memories`;
+
+  }
+
+
+  /* ================================================================
+     GARDEN ATMOSPHERE
+  ================================================================ */
+
+  function updateGardenAtmosphere() {
+
+    const count =
+      state.collected.size;
+
+    const intensity =
+      Math.min(
+        1,
+        count / 15
+      );
+
+
+    fireflyField
+      .querySelectorAll(".firefly")
+      .forEach(
+        fly => {
+
+          fly.style.opacity =
+            String(
+              .25 +
+              intensity * .5
+            );
+
+        }
+      );
+
+
+    /*
+      The garden slowly warms as memories
+      are collected instead of switching
+      abruptly between completely different
+      designs.
+    */
+
+    if (count >= 5) {
+
+      garden.style.background =
+        `
+        radial-gradient(
+          circle at 50% 30%,
+          rgba(238,180,198,.16),
+          transparent 42%
+        ),
+        linear-gradient(
+          180deg,
+          #211923,
+          #292032 55%,
+          #17131c
+        )
+        `;
+
+    }
+
+
+    if (count >= 10) {
+
+      moon.style.boxShadow =
+        `
+        0 0 95px
+        rgba(255,237,225,.4)
+        `;
+
+      fireflyField
+        .querySelectorAll(".firefly")
+        .forEach(
+          fly => {
+
+            fly.style.boxShadow =
+              "0 0 19px rgba(255,224,156,.9)";
+
+          }
+        );
+
+    }
+
+
+    if (count === 15) {
+
+      gardenComplete.classList.add(
+        "show"
+      );
+
+      heartReady.classList.add(
+        "show"
+      );
+
+      flowerHint.textContent =
+        "You found them all ♡";
+
+      createGardenCompletionParticles();
+
+    }
+
+  }
+
+
+  /* ================================================================
+     COMPLETION FIREFLIES
+  ================================================================ */
+
+  function createGardenCompletionParticles() {
+
+    if (
+      fireflyField.dataset.completed ===
+      "true"
+    ) {
+      return;
+    }
+
+    fireflyField.dataset.completed =
+      "true";
+
+    for (
+      let i = 0;
+      i < 25;
+      i++
+    ) {
+
+      const particle =
+        document.createElement("span");
+
+      particle.className =
+        "firefly";
+
+      particle.style.setProperty(
+        "--size",
+        `${Math.random() * 5 + 2}px`
+      );
+
+      particle.style.setProperty(
+        "--x",
+        `${Math.random() * 100}%`
+      );
+
+      particle.style.setProperty(
+        "--y",
+        `${Math.random() * 75 + 5}%`
+      );
+
+      particle.style.setProperty(
+        "--dx",
+        `${(Math.random() - .5) * 100}px`
+      );
+
+      particle.style.setProperty(
+        "--dy",
+        `${(Math.random() - .5) * 100}px`
+      );
+
+      particle.style.setProperty(
+        "--duration",
+        `${Math.random() * 3 + 2}s`
+      );
+
+      fireflyField
+        .appendChild(particle);
+
+    }
+
+  }
+
+
+  /* ================================================================
+     MOON SECRET
+  ================================================================ */
+
+  moon.addEventListener(
+    "click",
+    moonTap
+  );
+
+  moon.addEventListener(
+    "touchend",
+    event => {
+
+      event.preventDefault();
+
+      moonTap();
+
+    },
+    {
+      passive: false
+    }
+  );
+
+
+  function moonTap() {
+
+    if (
+      state.scene !== "garden"
+    ) {
+      return;
+    }
+
+    state.secretTaps++;
+
+    clearTimeout(
+      state.secretTimer
+    );
+
+    state.secretTimer =
+      setTimeout(
+        () => {
+
+          state.secretTaps = 0;
+
+        },
+        1400
+      );
+
+
+    if (
+      state.secretTaps >= 1
+    ) {
+
+      state.secretTaps = 0;
+
+      moon.classList.add(
+        "secret-found"
+      );
+
+      secretMessage.classList.add(
+        "show"
+      );
+
+      setTimeout(
+        () => {
+
+          secretMessage.classList.remove(
+            "show"
+          );
+
+        },
+        3000
+      );
+
+    }
+
+  }
+
+
+  /* ================================================================
+     CAMERA
+  ================================================================ */
+
+  let mediaStream = null;
+
+  let audioContext = null;
+
+  let analyser = null;
+
+  let audioData = null;
+
+  let hands = null;
+
+  let lastFrameTime = 0;
+
+
+  async function startCamera() {
+
+    if (
+      state.cameraStarted
+    ) {
+      return;
+    }
+
+
+    if (
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia
+    ) {
+
+      cameraStatus.textContent =
+        "buttons available ♡";
+
+      return;
+
+    }
+
+
+    try {
+
+      cameraStatus.textContent =
+        "requesting camera...";
+
+
+      mediaStream =
+        await navigator.mediaDevices.getUserMedia(
+          {
+            video: {
+              facingMode: "user",
+
+              width: {
+                ideal: 640
+              },
+
+              height: {
+                ideal: 480
+              }
+            },
+
+            audio: true
+          }
+        );
+
+
+      cameraVideo.srcObject =
+        mediaStream;
+
+
+      await cameraVideo.play();
+
+
+      state.cameraStarted =
+        true;
+
+
+      cameraStatus.textContent =
+        "camera ready ♡";
+
+
+      setupAudio(
+        mediaStream
+      );
+
+
+      setupMediaPipe();
+
+    } catch (error) {
+
+      console.error(
+        "Camera error:",
+        error
+      );
+
+      cameraStatus.textContent =
+        "buttons available ♡";
+
+    }
+
+  }
+
+
+  /* ================================================================
+     AUDIO
+  ================================================================ */
+
+  function setupAudio(stream) {
+
+    try {
+
+      audioContext =
+        new (
+          window.AudioContext ||
+          window.webkitAudioContext
+        )();
+
+
+      const source =
+        audioContext
+          .createMediaStreamSource(
+            stream
+          );
+
+
+      analyser =
+        audioContext.createAnalyser();
+
+
+      analyser.fftSize =
+        1024;
+
+
+      analyser.smoothingTimeConstant =
+        .75;
+
+
+      audioData =
+        new Uint8Array(
+          analyser.fftSize
+        );
+
+
+      source.connect(
+        analyser
+      );
+
+
+      monitorBlow();
+
+    } catch (error) {
+
+      console.warn(
+        "Audio setup failed:",
+        error
+      );
+
+    }
+
+  }
+
+
+  /* ================================================================
+     BLOW
+  ================================================================ */
+
+  function monitorBlow() {
+
+    if (
+      !analyser ||
+      state.blown
+    ) {
+
+      requestAnimationFrame(
+        monitorBlow
+      );
+
+      return;
+
+    }
+
+
+    analyser.getByteTimeDomainData(
+      audioData
+    );
+
+
+    let sum = 0;
+
+
+    for (
+      let i = 0;
+      i < audioData.length;
+      i++
+    ) {
+
+      const value =
+        (audioData[i] - 128) / 128;
+
+      sum +=
+        value * value;
+
+    }
+
+
+    const rms =
+      Math.sqrt(
+        sum /
+        audioData.length
+      );
+
+
+    if (
+      state.scene === "cake" &&
+      rms > .085
+    ) {
+
+      state.blowScore += 3;
+
+    } else {
+
+      state.blowScore =
+        Math.max(
+          0,
+          state.blowScore - 1
+        );
+
+    }
+
+
+    blowMeterFill.style.width =
+      `${Math.min(
+        100,
+        state.blowScore * 2.3
+      )}%`;
+
+
+    if (
+      state.blowScore >= 42
+    ) {
+
+      blowCandles();
+
+    }
+
+
+    requestAnimationFrame(
+      monitorBlow
+    );
+
+  }
+
+
+  /* ================================================================
+     MEDIAPIPE
+  ================================================================ */
+
+  function setupMediaPipe() {
+
+    if (
+      typeof Hands ===
+      "undefined"
+    ) {
+
+      console.warn(
+        "MediaPipe Hands unavailable."
+      );
+
+      return;
+
+    }
+
+
+    hands =
+      new Hands(
+        {
+          locateFile:
+            file =>
+              `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        }
+      );
+
+
+    hands.setOptions(
+      {
+        maxNumHands: 2,
+
+        modelComplexity: 1,
+
+        minDetectionConfidence: .55,
+
+        minTrackingConfidence: .55
+
+      }
+    );
+
+
+    hands.onResults(
+      handleHandResults
+    );
+
+
+    state.handTrackingReady =
+      true;
+
+
+    processHandFrames();
+
+  }
+
+
+  async function processHandFrames() {
+
+    if (
+      !state.handTrackingReady
+    ) {
+
+      return;
+
+    }
+
+
+    const now =
+      performance.now();
+
+
+    if (
+      now - lastFrameTime > 50
+    ) {
+
+      lastFrameTime =
+        now;
+
+
+      try {
+
+        await hands.send(
+          {
+            image: cameraVideo
+          }
+        );
+
+      } catch (error) {
+
+        console.warn(
+          "Hand tracking error:",
+          error
+        );
+
+      }
+
+    }
+
+
+    requestAnimationFrame(
+      processHandFrames
+    );
+
+  }
+
+
+  /* ================================================================
+     HAND GEOMETRY
+  ================================================================ */
+
+  function distance(a, b) {
+
+    const dx =
+      a.x - b.x;
+
+    const dy =
+      a.y - b.y;
+
+    return Math.sqrt(
+      dx * dx +
+      dy * dy
+    );
+
+  }
+
+
+  function fingerExtended(
+    landmarks,
+    tip,
+    pip
+  ) {
+
+    return (
+      distance(
+        landmarks[tip],
+        landmarks[0]
+      ) >
+      distance(
+        landmarks[pip],
+        landmarks[0]
+      ) * 1.08
+    );
+
+  }
+
+
+  function isOpenPalm(
+    landmarks
+  ) {
+
+    return (
+
+      fingerExtended(
+        landmarks,
+        8,
+        6
+      )
+
+      &&
+
+      fingerExtended(
+        landmarks,
+        12,
+        10
+      )
+
+      &&
+
+      fingerExtended(
+        landmarks,
+        16,
+        14
+      )
+
+      &&
+
+      fingerExtended(
+        landmarks,
+        20,
+        18
+      )
+
+    );
+
+  }
+
+
+  /* ================================================================
+     WAVE
+  ================================================================ */
+
+  function detectWave(
+    landmarks
+  ) {
+
+    if (
+      !isOpenPalm(
+        landmarks
+      )
+    ) {
+
+      state.waveScore =
+        Math.max(
+          0,
+          state.waveScore - 1
+        );
+
+      return false;
+
+    }
+
+
+    const wrist =
+      landmarks[0];
+
+    const index =
+      landmarks[8];
+
+
+    const horizontal =
+      Math.abs(
+        index.x -
+        wrist.x
+      );
+
+
+    if (
+      horizontal > .16
+    ) {
+
+      state.waveScore++;
+
+    } else {
+
+      state.waveScore =
+        Math.max(
+          0,
+          state.waveScore - 1
+        );
+
+    }
+
+
+    if (
+      state.waveScore > 12 &&
+      !state.waveCooldown
+    ) {
+
+      state.waveCooldown =
+        true;
+
+
+      setTimeout(
+        () => {
+
+          state.waveCooldown =
+            false;
+
+        },
+        2000
+      );
+
+
+      return true;
+
+    }
+
+
+    return false;
+
+  }
+
+
+  /* ================================================================
+     HEART HANDS
+  ================================================================ */
+
+  function detectHeartHands(
+    handLandmarks
+  ) {
+
+    if (
+      handLandmarks.length !== 2
+    ) {
+
+      state.heartScore =
+        Math.max(
+          0,
+          state.heartScore - 1
+        );
+
+      return false;
+
+    }
+
+
+    const handA =
+      handLandmarks[0];
+
+    const handB =
+      handLandmarks[1];
+
+
+    const thumbA =
+      handA[4];
+
+    const thumbB =
+      handB[4];
+
+
+    const indexA =
+      handA[8];
+
+    const indexB =
+      handB[8];
+
+
+    const thumbGap =
+      distance(
+        thumbA,
+        thumbB
+      );
+
+
+    const indexGap =
+      distance(
+        indexA,
+        indexB
+      );
+
+
+    if (
+      thumbGap < .22 &&
+      indexGap < .25
+    ) {
+
+      state.heartScore += 2;
+
+    } else {
+
+      state.heartScore =
+        Math.max(
+          0,
+          state.heartScore - 1
+        );
+
+    }
+
+
+    if (
+      state.heartScore > 16 &&
+      !state.heartCooldown
+    ) {
+
+      state.heartCooldown =
+        true;
+
+      return true;
+
+    }
+
+
+    return false;
+
+  }
+
+
+  /* ================================================================
+     HAND RESULTS
+  ================================================================ */
+
+  function handleHandResults(
+    results
+  ) {
+
+    if (
+      !results ||
+      !results.multiHandLandmarks
+    ) {
+
+      return;
+
+    }
+
+
+    const allHands =
+      results.multiHandLandmarks;
+
+
+    if (
+      state.scene === "landing" &&
+      allHands.length >= 1
+    ) {
+
+      if (
+        detectWave(
+          allHands[0]
+        )
+      ) {
+
+        showScene("cake");
+
+        state.waveScore =
+          0;
+
+      }
+
+    }
+
+
+    if (
+      state.scene === "garden" &&
+      state.collected.size ===
+      CONFIG.memories.length
+    ) {
+
+      if (
+        detectHeartHands(
+          allHands
+        )
+      ) {
+
+        launchFinale();
+
+      }
+
+    }
+
+  }
+
+
+  /* ================================================================
+     BLOW CANDLES
+  ================================================================ */
+
+  function blowCandles() {
+
+    if (
+      state.blown ||
+      state.scene !== "cake"
+    ) {
+
+      return;
+
+    }
+
+
+    state.blown =
+      true;
+
+
+    cakeStage.classList.add(
+      "cake-blown"
+    );
+
+
+    blowMeterFill.style.width =
+      "100%";
+
+
+    cakeInstruction.textContent =
+      "There we go. ♡";
+
+
+    saveProgress();
+
+
+    setTimeout(
+      () => {
+
+        showScene("garden");
+
+        flowerHint.textContent =
+          "Tap a flower to discover a little memory.";
+
+        updateFlowerCount();
+        updateGardenAtmosphere();
+
+      },
+      1200
+    );
+
+  }
+
+
+  /* ================================================================
+     FINALE
+  ================================================================ */
+
+  /* ================================================================
+   FINALE
+================================================================ */
+
+  function launchFinale() {
+
+    if (state.finaleStarted) {
+
+      showCompletedFinale();
+
+      return;
+
+    }
+
+
+    if (
+      state.collected.size !==
+      CONFIG.memories.length
+    ) {
+
+      return;
+
+    }
+
+
+    state.finaleStarted = true;
+
+    saveProgress();
+
+
+    /* --------------------------------------------------------------
+      FREEZE THE GARDEN
+    -------------------------------------------------------------- */
+
+    garden.style.pointerEvents = "none";
+
+    heartReady.classList.remove("show");
+    gardenComplete.classList.remove("show");
+
+
+    showScene("finale");
+
+
+    /* --------------------------------------------------------------
+      RESET EVERYTHING
+    -------------------------------------------------------------- */
+
+    heartReveal.classList.remove(
+      "show",
+      "dissolve"
+    );
+
+    heartTrail.classList.remove(
+      "fade"
+    );
+
+    heartTrail.innerHTML = "";
+
+    butterflies.innerHTML = "";
+
+    finale.classList.remove(
+      "message-visible"
+    );
+
+
+    /* --------------------------------------------------------------
+      HEART APPEARS
+    -------------------------------------------------------------- */
+
+    setTimeout(() => {
+
+      heartReveal.classList.add("show");
+
+      buildHeartTrail();
+
+    }, 350);
+
+
+    /* --------------------------------------------------------------
+      HEART HOLDS
+    -------------------------------------------------------------- */
+
+    setTimeout(() => {
+
+      heartReveal.classList.add("dissolve");
+
+      heartTrail.classList.add("fade");
+
+
+      /*
+        The butterflies escape from the heart
+        as the heart disappears.
+      */
+
+      createButterflies();
+
+
+    }, 5350);
+
+
+    /* --------------------------------------------------------------
+      REMOVE THE HEART'S ATMOSPHERIC GLOW
+      
+      This is important.
+      Once the heart is gone, the centre should become
+      completely calm so the letter is readable.
+    -------------------------------------------------------------- */
+
+    setTimeout(() => {
+
+      heartReveal.classList.remove("show");
+
+    }, 5900);
+
+
+    /* --------------------------------------------------------------
+      REVEAL THE MESSAGE
+      --------------------------------------------------------------
+      Give the butterflies a little breathing room before
+      bringing the text in.
+    -------------------------------------------------------------- */
+
+    setTimeout(() => {
+
+      finale.classList.add(
+        "message-visible"
+      );
+
+    }, 6250);
+
+  }
+
+
+  /* ================================================================
+    COMPLETED FINALE
+  ================================================================ */
+
+  function showCompletedFinale() {
+
+    showScene("finale");
+
+
+    /*
+      Never leave the old heart glow behind.
+    */
+
+    heartReveal.classList.remove(
+      "show",
+      "dissolve"
+    );
+
+    heartTrail.classList.remove(
+      "fade"
+    );
+
+    heartTrail.innerHTML = "";
+
+    butterflies.innerHTML = "";
+
+
+    /*
+      The completed version starts peacefully
+      with the letter already readable.
+    */
+
+    finale.classList.add(
+      "message-visible"
+    );
+
+  }
+
+  /* ================================================================
+     HEART TRAIL
+  ================================================================ */
+
+  function buildHeartTrail() {
+
+    heartTrail.innerHTML =
+      "";
+
+    const colors = [
+
+      "#ffd9e6",
+      "#f5b2ca",
+      "#e9c7df",
+      "#d9c5ed",
+      "#ffc5d7"
+
+    ];
+
+
+    for (
+      let i = 0;
+      i < 55;
+      i++
+    ) {
+
+      const particle =
+        document.createElement("span");
+
+      particle.className =
+        "heart-trail-particle";
+
+
+      const angle =
+        Math.random() *
+        Math.PI *
+        2;
+
+
+      const radius =
+        80 +
+        Math.random() * 170;
+
+
+      particle.style.setProperty(
+        "--size",
+        `${Math.random() * 5 + 2}px`
+      );
+
+
+      particle.style.setProperty(
+        "--sx",
+        `${Math.cos(angle) * 20}px`
+      );
+
+
+      particle.style.setProperty(
+        "--sy",
+        `${Math.sin(angle) * 20}px`
+      );
+
+
+      particle.style.setProperty(
+        "--ex",
+        `${Math.cos(angle) * radius}px`
+      );
+
+
+      particle.style.setProperty(
+        "--ey",
+        `${Math.sin(angle) * radius}px`
+      );
+
+
+      particle.style.setProperty(
+        "--duration",
+        `${Math.random() * 3 + 2.5}s`
+      );
+
+
+      particle.style.setProperty(
+        "--delay",
+        `${Math.random() * -4}s`
+      );
+
+
+      particle.style.setProperty(
+        "--particle-color",
+        colors[
+          Math.floor(
+            Math.random() *
+            colors.length
+          )
+        ]
+      );
+
+
+      heartTrail.appendChild(
+        particle
+      );
+
+    }
+
+  }
+
+
+  /* ================================================================
+     BUTTERFLIES
+  ================================================================ */
+
+  function createButterflies() {
+
+    butterflies.innerHTML =
+      "";
+
+    const count = 28;
+
+    for (
+      let i = 0;
+      i < count;
+      i++
+    ) {
+
+      const butterfly =
+        document.createElement("div");
+
+      butterfly.className =
+        "butterfly";
+
+
+      const angle =
+        (Math.PI * 2 * i / count)
+        +
+        (Math.random() - .5) * .35;
+
+
+      const distance =
+        150 +
+        Math.random() * 300;
+
+
+      const dx =
+        Math.cos(angle) *
+        distance;
+
+
+      const dy =
+        Math.sin(angle) *
+        distance;
+
+
+      const midDistance =
+        distance * .32;
+
+
+      butterfly.style.setProperty(
+        "--size",
+        `${Math.random() * 18 + 18}px`
+      );
+
+
+      butterfly.style.setProperty(
+        "--dx",
+        `${dx}px`
+      );
+
+
+      butterfly.style.setProperty(
+        "--dy",
+        `${dy}px`
+      );
+
+
+      butterfly.style.setProperty(
+        "--mid-x",
+        `${Math.cos(angle) * midDistance}px`
+      );
+
+
+      butterfly.style.setProperty(
+        "--mid-y",
+        `${Math.sin(angle) * midDistance}px`
+      );
+
+
+      butterfly.style.setProperty(
+        "--rotation",
+        `${Math.random() * 100 - 50}deg`
+      );
+
+
+      butterfly.style.setProperty(
+        "--duration",
+        `${2.4 + Math.random() * 1.8}s`
+      );
+
+
+      butterfly.style.setProperty(
+        "--delay",
+        `${Math.random() * .8}s`
+      );
+
+
+      butterfly.innerHTML = `
+
+        <div class="butterfly-wing left"></div>
+
+        <div class="butterfly-wing right"></div>
+
+        <div class="butterfly-body"></div>
+
+      `;
+
+
+      butterflies.appendChild(
+        butterfly
+      );
+
+    }
+
+  }
+
+
+  /* ================================================================
+     BUTTONS
+  ================================================================ */
+
+  $("beginBtn")
+    .addEventListener(
+      "click",
+      () => {
+
+        showScene("cake");
+
+        if (
+          !state.cameraStarted
+        ) {
+
+          startCamera();
+
+        }
+
+      }
+    );
+
+
+  $("blowBtn")
+    .addEventListener(
+      "click",
+      blowCandles
+    );
+
+
+  memoryClose
+    .addEventListener(
+      "click",
+      closeMemory
+    );
+
+
+  nextMemory
+    .addEventListener(
+      "click",
+      goNextMemory
+    );
+
+
+  $("restartBtn")
+    .addEventListener(
+      "click",
+      restartExperience
+    );
+
+
+  /* ================================================================
+     RESTART
+  ================================================================ */
+
+  function restartExperience() {
+
+    try {
+
+      localStorage.removeItem(
+        CONFIG.storageKey
+      );
+
+    } catch (error) {
+
+      console.warn(
+        "Could not clear saved progress:",
+        error
+      );
+
+    }
+
+
+    state.scene =
+      "landing";
+
+    state.waveScore =
+      0;
+
+    state.waveCooldown =
+      false;
+
+    state.blowScore =
+      0;
+
+    state.blown =
+      false;
+
+    state.collected =
+      new Set();
+
+    state.currentMemory =
+      -1;
+
+    state.secretTaps =
+      0;
+
+    state.heartScore =
+      0;
+
+    state.heartCooldown =
+      false;
+
+    state.finaleStarted =
+      false;
+
+
+    cakeStage.classList.remove(
+      "cake-blown"
+    );
+
+
+    blowMeterFill.style.width =
+      "0%";
+
+
+    cakeInstruction.textContent =
+      "Blow toward the microphone to put out the candle.";
+
+
+    memoryModal.classList.remove(
+      "open",
+      "has-image"
+    );
+
+
+    finale.classList.remove(
+      "message-visible"
+    );
+
+
+    heartReveal.classList.remove(
+      "show",
+      "dissolve"
+    );
+
+
+    heartTrail.innerHTML =
+      "";
+
+    butterflies.innerHTML =
+      "";
+
+
+    gardenComplete.classList.remove(
+      "show"
+    );
+
+
+    heartReady.classList.remove(
+      "show"
+    );
+
+
+    secretMessage.classList.remove(
+      "show"
+    );
+
+
+    moon.classList.remove(
+      "secret-found"
+    );
+
+
+    garden.style.pointerEvents =
+      "auto";
+
+
+    fireflyField.dataset.completed =
+      "false";
+
+
+    garden.style.background =
+      `
+      radial-gradient(
+        circle at 50% 22%,
+        rgba(228,182,204,.1),
+        transparent 36%
+      ),
+      linear-gradient(
+        180deg,
+        #181521,
+        #201a2a 48%,
+        #151219
+      )
+      `;
+
+
+    buildGarden();
+
+    buildFireflies();
+
+    updateFlowerCount();
+
+    showScene("landing");
+
+  }
+
+
+  /* ================================================================
+     KEYBOARD FALLBACK
+  ================================================================ */
+
+  document.addEventListener(
+    "keydown",
+    event => {
+
+      if (
+        event.key === "Escape" &&
+        memoryModal.classList.contains(
+          "open"
+        )
+      ) {
+
+        closeMemory();
+
+        return;
+
+      }
+
+
+      if (
+        event.key === "Enter" ||
+        event.key === " "
+      ) {
+
+        if (
+          state.scene === "landing"
+        ) {
+
+          showScene("cake");
+
+        }
+
+        else if (
+          state.scene === "cake"
+        ) {
+
+          blowCandles();
+
+        }
+
+      }
+
+    }
+  );
+
+
+  /* ================================================================
+     TOUCH SCROLL PREVENTION
+  ================================================================ */
+
+  document.addEventListener(
+    "touchmove",
+    event => {
+
+      if (
+        !event.target.closest(
+          "#memoryModal"
+        )
+      ) {
+
+        event.preventDefault();
+
+      }
+
+    },
+    {
+      passive: false
+    }
+  );
+
+
+  /* ================================================================
+     INITIALIZATION
+  ================================================================ */
+
+  function init() {
+
+    /*
+      Load FIRST.
+      This is what makes the story persistent.
+    */
+
+    loadProgress();
+
+
+    buildBackgroundHearts();
+
+    buildFireflies();
+
+    buildGarden();
+
+
+    $("finaleMessage").textContent =
+      CONFIG.finalMessage;
+
+
+    $("finalePersonal").textContent =
+      CONFIG.personalLine;
+
+
+    $("finaleSignature").textContent =
+      CONFIG.signature;
+
+
+    $("letterContent").textContent =
+      CONFIG.letter;
+
+
+    updateFlowerCount();
+
+    updateGardenAtmosphere();
+
+
+    /*
+      Restore the correct point in the story.
+
+      Example:
+      10 memories collected
+      -> reopen website
+      -> garden appears
+      -> 10 flowers are already gone
+      -> counter says 10 / 15
+
+      No starting over.
+    */
+
+    restoreExperience();
+
+
+    /*
+      Start camera shortly after page load.
+    */
+
+    setTimeout(
+      startCamera,
+      500
+    );
+
+  }
+
+
+  init();
+
+
+  /* ================================================================
+     CLEANUP
+  ================================================================ */
+
+  window.addEventListener(
+    "beforeunload",
+    () => {
+
+      if (mediaStream) {
+
+        mediaStream
+          .getTracks()
+          .forEach(
+            track =>
+              track.stop()
+          );
+
+      }
+
+      if (audioContext) {
+
+        audioContext.close();
+
+      }
+
+    }
+  );
+
+    const music = document.getElementById("backgroundMusic");
+
+    function startMusic() {
+        music.volume = 0.4; // 40% volume
+        music.play().catch(() => {});
+
+        document.removeEventListener("click", startMusic);
+        document.removeEventListener("touchstart", startMusic);
+    }
+
+    document.addEventListener("click", startMusic);
+    document.addEventListener("touchstart", startMusic);
+
+
+</script>
+
+</body>
+</html>
