@@ -5200,7 +5200,27 @@
 
   }
 
+  /* ================================================================
+   PRELOAD MEMORY IMAGES
+================================================================ */
 
+  function preloadMemoryImages() {
+  
+    CONFIG.memories.forEach(memory => {
+  
+      if (!memory.image) {
+        return;
+      }
+  
+      const img = new Image();
+  
+      img.src = memory.image;
+  
+    });
+  
+  }
+
+  
   /* ================================================================
      PICK FLOWER
   ================================================================ */
@@ -6562,6 +6582,7 @@
 
         updateFlowerCount();
         updateGardenAtmosphere();
+        preloadMemoryImages();
 
       },
       1200
