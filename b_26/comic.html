@@ -1953,6 +1953,8 @@
 
       transition:
         opacity .5s ease;
+
+      cursor: pointer;
     }
 
     .heart-ready.show {
@@ -4582,6 +4584,32 @@
     $("butterflies");
 
 
+  heartReady.addEventListener("click", heartReadyFallback);
+
+  heartReady.addEventListener(
+    "touchend",
+    event => {
+      event.preventDefault();
+      heartReadyFallback();
+    },
+    { passive: false }
+  );
+
+  function heartReadyFallback() {
+
+    if (state.scene !== "garden") {
+      return;
+    }
+
+    if (state.collected.size !== CONFIG.memories.length) {
+      return;
+    }
+
+    launchFinale();
+
+  }
+
+
   /* ================================================================
      PERSISTENCE
   ================================================================ */
@@ -5205,22 +5233,22 @@
 ================================================================ */
 
   function preloadMemoryImages() {
-  
+
     CONFIG.memories.forEach(memory => {
-  
+
       if (!memory.image) {
         return;
       }
-  
+
       const img = new Image();
-  
+
       img.src = memory.image;
-  
+
     });
-  
+
   }
 
-  
+
   /* ================================================================
      PICK FLOWER
   ================================================================ */
@@ -5281,6 +5309,8 @@
     updateFlowerCount();
 
     updateGardenAtmosphere();
+
+    preloadMemoryImages();
 
 
     setTimeout(
@@ -5527,7 +5557,7 @@
           gardenComplete.classList.add(
             "show"
           );
-
+          heartReady.textContent = "make a heart with your hands, or tap here ♡";
           heartReady.classList.add(
             "show"
           );
@@ -5691,7 +5721,7 @@
       gardenComplete.classList.add(
         "show"
       );
-
+      heartReady.textContent = "make a heart with your hands, or tap here ♡";
       heartReady.classList.add(
         "show"
       );
@@ -6103,7 +6133,7 @@
   }
 
 
-  /* ================================================================
+  /*================================================================
      MEDIAPIPE
   ================================================================ */
 
@@ -6211,7 +6241,7 @@
   }
 
 
-  /* ================================================================
+  /*================================================================
      HAND GEOMETRY
   ================================================================ */
 
@@ -6582,7 +6612,6 @@
 
         updateFlowerCount();
         updateGardenAtmosphere();
-        preloadMemoryImages();
 
       },
       1200
